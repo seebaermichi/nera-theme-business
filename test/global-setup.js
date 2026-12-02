@@ -1,7 +1,7 @@
 // Build every fixture variant once, in parallel, before the test files run,
 // and hand the results to them (`inject('builds')`). The temporary copies are
 // removed afterwards.
-import fs from 'fs'
+import fs from 'node:fs'
 import { VARIANTS, buildVariant } from './helpers/site.js'
 
 let builds = {}

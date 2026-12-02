@@ -7,7 +7,7 @@ tokens:
         text: '#3b2314'
         muted: '#6e4b2e'
         accent: '#a1400f'
-        accent_text: '#ffffff'
+        accent_text: '#fff'
         border: '#dcc6a3'
         focus: '#1c5f74'
     font:

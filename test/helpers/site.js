@@ -5,12 +5,12 @@
 // `assets/`, `config/`, `package.json` and `node_modules/`, so the fixture's
 // `theme: ../..` and its plugin lookups resolve exactly as in the repo, and
 // `test/site/public/` is never touched.
-import fs from 'fs'
-import os from 'os'
-import path from 'path'
-import { spawn } from 'child_process'
-import { createRequire } from 'module'
-import { fileURLToPath } from 'url'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { spawn } from 'node:child_process'
+import { createRequire } from 'node:module'
+import { fileURLToPath } from 'node:url'
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 export const SITE = path.join(ROOT, 'test', 'site')
@@ -94,7 +94,7 @@ export const VARIANTS = {
                     'css/relative.css',
                 ],
                 footer_links: loadYaml(path.join(SITE, 'config', 'theme.yaml')).footer_links,
-            })
+            }),
         )
         fs.mkdirSync(path.join(site, 'theme', 'assets', 'css'), { recursive: true })
         fs.writeFileSync(path.join(site, 'theme', 'assets', 'css', 'site.css'), '.site-main { outline: 0; }\n')

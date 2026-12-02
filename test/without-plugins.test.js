@@ -2,8 +2,8 @@
 // copies and no seam overrides the fixture builds (exit 0, a clean log — see
 // build.test.js) and every seam renders nothing. The validate/check part
 // follows with the stylesheet (validate.test.js).
-import fs from 'fs'
-import path from 'path'
+import fs from 'node:fs'
+import path from 'node:path'
 import { describe, expect, inject, it } from 'vitest'
 import { elementByClass, page, pages, tags } from './helpers/html.js'
 
@@ -14,7 +14,7 @@ const logOf = ({ build: b }) => `${b.stdout}\n${b.stderr}`.replace(/\x1b\[[0-9;]
 // tag found, then elementByClass from there.
 const divsByClass = (html, className) =>
     [...html.matchAll(new RegExp(`<div\\s[^>]*class="(?:[^"]*\\s)?${className}(?:\\s[^"]*)?"`, 'g'))].map((m) =>
-        elementByClass(html.slice(m.index), 'div', className)
+        elementByClass(html.slice(m.index), 'div', className),
     )
 const empty = (inner) => inner.replace(/<!--[\s\S]*?-->/g, '').trim() === ''
 

@@ -2,9 +2,9 @@
 // `nera check --json` report `"ok": true` and `"results": []`, with every
 // rule of the validator on (test/site/config/validate.yaml) — the CSS rule
 // a11y-reduced-motion included, which reads the built theme.css.
-import fs from 'fs'
-import path from 'path'
-import { createRequire } from 'module'
+import fs from 'node:fs'
+import path from 'node:path'
+import { createRequire } from 'node:module'
 import { describe, expect, inject, it } from 'vitest'
 import { ROOT, SITE, loadYaml } from './helpers/site.js'
 import { page } from './helpers/html.js'

@@ -19,9 +19,11 @@ rules:
     privacy-third-party: error
     privacy-insecure: error
     privacy-storage: error
+    privacy-consent-leak: error
     legal-imprint-link: error
     legal-privacy-link: error
     legal-outdated-law: error
+    seo-jsonld: error
 legal:
     imprint:
         en: /imprint.html

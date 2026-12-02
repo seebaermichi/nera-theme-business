@@ -3,8 +3,8 @@
 // (`a11y-form-label` clean, the rule at `error`). The form's client script is
 // the site's own, same-origin and storage-free, so the `privacy-*` rules have
 // nothing to find.
-import fs from 'fs'
-import path from 'path'
+import fs from 'node:fs'
+import path from 'node:path'
 import { describe, expect, inject, it } from 'vitest'
 import { SITE, loadYaml } from './helpers/site.js'
 import { attr, elementByClass, page, tags } from './helpers/html.js'

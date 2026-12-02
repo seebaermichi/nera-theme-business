@@ -2,7 +2,7 @@
 // the shell on every page; hero, cards, opening hours, address, list order,
 // gallery figures, footer and language switch as the spec renders them; and
 // every theme string translated on German pages (§S6, item 7).
-import path from 'path'
+import path from 'node:path'
 import { describe, expect, inject, it } from 'vitest'
 import { SITE, loadYaml } from './helpers/site.js'
 import { T_KEYS } from './helpers/contract.js'
@@ -136,7 +136,7 @@ describe('Page types (§S3.1)', () => {
         const address = /<address class="address">([\s\S]*?)<\/address>/.exec(page(pub, 'contact.html'))[1]
         expect(address).toBe(
             '<span class="address__line">Kollwitzstraße 42</span><span class="address__line">10405 Berlin</span><span class="address__line">Deutschland</span>' +
-            '<span class="address__line">Phone: <a class="address__link" href="tel:+493012345678">+49 30 123 456 78</a></span>'
+            '<span class="address__line">Phone: <a class="address__link" href="tel:+493012345678">+49 30 123 456 78</a></span>',
         )
         expect(page(pub, 'de/kontakt.html')).toContain('<span class="address__line">Telefon: <a class="address__link" href="tel:+493012345678">')
         expect(page(pub, 'contact.html')).not.toContain('mailto:')
@@ -194,7 +194,7 @@ describe('Footer and language switch', () => {
         for (const { file, html } of pages(pub)) {
             const legal = elementByClass(html, 'nav', 'site-footer__legal')
             expect(tags(legal, 'a').map((a) => attr(a, 'href')), file).toEqual(
-                file.startsWith(`de${path.sep}`) ? ['/de/impressum.html', '/de/datenschutz.html'] : ['/imprint.html', '/privacy.html']
+                file.startsWith(`de${path.sep}`) ? ['/de/impressum.html', '/de/datenschutz.html'] : ['/imprint.html', '/privacy.html'],
             )
         }
         expect(page(pub, 'de/index.html')).toContain('<a href="/de/impressum.html">Impressum</a><a href="/de/datenschutz.html">Datenschutz</a>')

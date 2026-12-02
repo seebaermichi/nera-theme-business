@@ -3,9 +3,9 @@
 // has a layout. Every other build the tests make is held to the same log rules.
 // Plus the §S6 setup the fixture relies on: the plugins resolve from the repo
 // root's node_modules, and no scaffold-default view shadows the theme's.
-import fs from 'fs'
-import path from 'path'
-import { createRequire } from 'module'
+import fs from 'node:fs'
+import path from 'node:path'
+import { createRequire } from 'node:module'
 import { describe, expect, inject, it } from 'vitest'
 import { PLUGINS, ROOT, SITE, frontmatter } from './helpers/site.js'
 import { listFiles } from './helpers/html.js'
@@ -92,7 +92,7 @@ describe('Fixture setup (§S6)', () => {
             }
         }
         expect(fs.readFileSync(path.join(SITE, 'theme', 'assets', 'js', 'contact-form.js'), 'utf-8')).toBe(
-            fs.readFileSync(path.join(ROOT, 'node_modules', '@nera-static', 'plugin-contact-form', 'views', 'contact-form.js'), 'utf-8')
+            fs.readFileSync(path.join(ROOT, 'node_modules', '@nera-static', 'plugin-contact-form', 'views', 'contact-form.js'), 'utf-8'),
         )
     })
 })

@@ -2,24 +2,16 @@
 // config/theme.yaml, each reach 4.5:1 (WCAG 2.2 relative luminance). The
 // hero and the footer are dark bands that swap text and bg, so the pairs
 // they print text in are checked too.
-import path from 'path'
+import path from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { contrast } from '@nera-static/test-utils'
 import { ROOT, loadYaml } from './helpers/site.js'
 
-const { color } = loadYaml(path.join(ROOT, 'config', 'theme.yaml')).tokens
-
-const luminance = (hex) => {
-    const match = /^#([0-9a-f]{6})$/i.exec(hex)
-    if (!match) throw new Error(`not a #rrggbb colour: ${hex}`)
-    const [r, g, b] = [0, 2, 4].map((i) => parseInt(match[1].slice(i, i + 2), 16) / 255)
-        .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b
-}
-
-const contrast = (a, b) => {
-    const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x)
-    return (light + 0.05) / (dark + 0.05)
-}
+// The defaults are written in the short form where one exists (`#fff`);
+// the contrast helper reads `#rrggbb` only.
+const long = (hex) => hex.replace(/^#([0-9a-f])([0-9a-f])([0-9a-f])$/i, '#$1$1$2$2$3$3')
+const color = Object.fromEntries(Object.entries(loadYaml(path.join(ROOT, 'config', 'theme.yaml')).tokens.color)
+    .map(([name, value]) => [name, long(value)]))
 
 const PAIRS = [
     ['text', 'bg'],

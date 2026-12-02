@@ -3,10 +3,10 @@
 // and every class of §S3.6 in views/. The shell and the page types are also
 // rendered with Pug, so the token filter, the extra_css filter, the footer,
 // the language switch and the business markup are checked on their output.
-import fs from 'fs'
-import path from 'path'
-import { createRequire } from 'module'
-import { fileURLToPath } from 'url'
+import fs from 'node:fs'
+import path from 'node:path'
+import { createRequire } from 'node:module'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import {
     BLOCKS,
@@ -167,7 +167,7 @@ describe('Shell (§S2.2–§S2.5, §S2.8)', () => {
     it('emits every default token as a --theme-* custom property', () => {
         const html = renderShell()
         expect(html).toContain('--theme-color-accent:#a1400f;')
-        expect(html).toContain('--theme-color-accent-text:#ffffff;')
+        expect(html).toContain('--theme-color-accent-text:#fff;')
         expect(html).toContain('--theme-size-measure:38rem;')
         const rule = html.match(/<style>:root\{([^}]*)\}<\/style>/)[1]
         const count = Object.values(TOKENS).reduce((sum, names) => sum + names.length, 0)
@@ -222,7 +222,7 @@ describe('Shell (§S2.2–§S2.5, §S2.8)', () => {
         const translations = { en: {}, de: { Imprint: 'Impressum', Legal: 'Rechtliches' } }
         const html = renderShell({ config, translations, meta: { lang: 'de' } })
         expect(html).toContain(
-            '<nav class="site-footer__legal" aria-label="Rechtliches"><a href="/de/impressum.html">Impressum</a><a href="/privacy.html">Privacy</a></nav>'
+            '<nav class="site-footer__legal" aria-label="Rechtliches"><a href="/de/impressum.html">Impressum</a><a href="/privacy.html">Privacy</a></nav>',
         )
     })
 
@@ -240,7 +240,7 @@ describe('Shell (§S2.2–§S2.5, §S2.8)', () => {
             '<nav class="lang-switch" aria-label="Language"><ul class="lang-switch__list">' +
             '<li class="lang-switch__item"><span class="lang-switch__link" aria-current="true" lang="en">English</span></li>' +
             '<li class="lang-switch__item"><a class="lang-switch__link" href="/de/ueber-uns.html" hreflang="de" lang="de">Deutsch</a></li>' +
-            '</ul></nav>'
+            '</ul></nav>',
         )
         // the German twin has no layout, so the switch falls back to the German home
         const fallback = renderShell({ translations, pagesData, meta: { href: '/contact.html', slug: 'contact' } })
@@ -296,7 +296,7 @@ describe('Page types (§S3.1)', () => {
     it('default: header with lead, body, cards and opening hours in order', () => {
         const html = mainOf(renderPage('default', { meta: { title: 'About', lead: 'Since 1990', cards: [{ title: 'Bread', text: 'Daily' }], show_hours: true } }))
         expect(html).toMatch(
-            /^<header class="page__header"><h1 class="page__title">About<\/h1><p class="page__lead">Since 1990<\/p><\/header><div class="page__body"><p>Body<\/p><\/div><ul class="cards">[\s\S]*<\/ul><h2>Opening hours<\/h2><dl class="opening-hours">[\s\S]*<\/p>$/
+            /^<header class="page__header"><h1 class="page__title">About<\/h1><p class="page__lead">Since 1990<\/p><\/header><div class="page__body"><p>Body<\/p><\/div><ul class="cards">[\s\S]*<\/ul><h2>Opening hours<\/h2><dl class="opening-hours">[\s\S]*<\/p>$/,
         )
     })
 
@@ -314,7 +314,7 @@ describe('Page types (§S3.1)', () => {
         const cards = [{ title: 'Bread', text: 'Daily', href: '/bread.html' }, { title: 'Cake' }, { text: 'no title' }, null]
         expect(mainOf(renderPage('default', { meta: { title: 'S', cards } }))).toContain(
             '<ul class="cards"><li class="card"><h2 class="card__title"><a class="card__link" href="/bread.html">Bread</a></h2><p class="card__text">Daily</p></li>' +
-            '<li class="card"><h2 class="card__title">Cake</h2></li></ul>'
+            '<li class="card"><h2 class="card__title">Cake</h2></li></ul>',
         )
     })
 
@@ -329,17 +329,17 @@ describe('Page types (§S3.1)', () => {
         const hero = { title: 'Fresh bread', text: 'Since 1990', cta: { label: 'Visit', href: '/contact.html' }, cta_secondary: { label: 'Menu', href: '/menu.html' } }
         const html = mainOf(renderPage('home', { meta: { title: 'Home', hero } }))
         expect(html).toMatch(
-            /^<section class="hero"><div class="hero__inner"><h1 class="hero__title">Fresh bread<\/h1><p class="hero__text">Since 1990<\/p>/
+            /^<section class="hero"><div class="hero__inner"><h1 class="hero__title">Fresh bread<\/h1><p class="hero__text">Since 1990<\/p>/,
         )
         expect(html).toContain(
-            '<p class="hero__actions"><a class="button" href="/contact.html">Visit</a><a class="button button--secondary" href="/menu.html">Menu</a></p><div class="hero__media"></div></div></section><div class="page__body"><p>Body</p></div>'
+            '<p class="hero__actions"><a class="button" href="/contact.html">Visit</a><a class="button button--secondary" href="/menu.html">Menu</a></p><div class="hero__media"></div></div></section><div class="page__body"><p>Body</p></div>',
         )
         expect(html).not.toContain('page__header')
     })
 
     it('home: without hero the title falls back to meta.title, and a half-set cta renders no link', () => {
         expect(mainOf(renderPage('home', { meta: { title: 'Home' } }))).toBe(
-            '<section class="hero"><div class="hero__inner"><h1 class="hero__title">Home</h1><div class="hero__media"></div></div></section><div class="page__body"><p>Body</p></div>'
+            '<section class="hero"><div class="hero__inner"><h1 class="hero__title">Home</h1><div class="hero__media"></div></div></section><div class="page__body"><p>Body</p></div>',
         )
         const hero = { cta: { label: 'Visit' }, cta_secondary: { href: '/menu.html' } }
         const html = mainOf(renderPage('home', { meta: { title: 'Home', hero } }))
@@ -356,7 +356,7 @@ describe('Page types (§S3.1)', () => {
     it('contact: the form seam next to the address and opening hours', () => {
         const html = mainOf(renderPage('contact', { meta: { title: 'Contact' } }))
         expect(html).toMatch(
-            /<div class="page__body"><p>Body<\/p><\/div><div class="contact"><div class="contact__form"><\/div><aside class="contact__aside"><h2>Contact details<\/h2><address class="address">[\s\S]*<\/address><h2>Opening hours<\/h2><dl class="opening-hours">[\s\S]*<\/p><\/aside><\/div>$/
+            /<div class="page__body"><p>Body<\/p><\/div><div class="contact"><div class="contact__form"><\/div><aside class="contact__aside"><h2>Contact details<\/h2><address class="address">[\s\S]*<\/address><h2>Opening hours<\/h2><dl class="opening-hours">[\s\S]*<\/p><\/aside><\/div>$/,
         )
     })
 
@@ -371,7 +371,7 @@ describe('Page types (§S3.1)', () => {
 
     it('gallery: the body is div.page__body.gallery', () => {
         expect(mainOf(renderPage('gallery', { meta: { title: 'Project' } }))).toBe(
-            '<header class="page__header"><h1 class="page__title">Project</h1></header><div class="page__body gallery"><p>Body</p></div>'
+            '<header class="page__header"><h1 class="page__title">Project</h1></header><div class="page__body gallery"><p>Body</p></div>',
         )
     })
 })
@@ -397,7 +397,7 @@ describe('Child pages (§S3.1b)', () => {
         const html = mainOf(renderPage('list', { pagesData, meta: listMeta }))
         expect(titles(html)).toEqual(['Minus', 'Zz first', 'Second', 'Apple', 'B string', 'Zebra'])
         expect(html).toContain(
-            '<ul class="cards cards--list"><li class="card"><div class="card__media"></div><h2 class="card__title"><a class="card__link" href="/projects/minus.html">Minus</a></h2></li>'
+            '<ul class="cards cards--list"><li class="card"><div class="card__media"></div><h2 class="card__title"><a class="card__link" href="/projects/minus.html">Minus</a></h2></li>',
         )
         expect(html).toContain('<a class="card__link" href="/projects/apple.html">Apple</a></h2><p class="card__text">An apple</p></li>')
     })
@@ -437,7 +437,7 @@ describe('Address and opening hours (§S3.1)', () => {
         expect(html).toContain(
             '<address class="address"><span class="address__line">Bergstraße 12</span><span class="address__line">10115 Berlin</span>' +
             '<span class="address__line">Tel.: <a class="address__link" href="tel:+49301234567">+49 30 1234567</a></span>' +
-            '<span class="address__line">Email: <a class="address__link" href="mailto:hallo@example.org">hallo@example.org</a></span></address>'
+            '<span class="address__line">Email: <a class="address__link" href="mailto:hallo@example.org">hallo@example.org</a></span></address>',
         )
     })
 
@@ -448,7 +448,7 @@ describe('Address and opening hours (§S3.1)', () => {
             '<dl class="opening-hours"><div class="opening-hours__row"><dt class="opening-hours__days">Mo–Fr</dt>' +
             '<dd class="opening-hours__time"><time datetime="07:00">07:00</time> – <time datetime="18:00">18:00</time></dd></div>' +
             '<div class="opening-hours__row"><dt class="opening-hours__days">So</dt><dd class="opening-hours__time">Geschlossen</dd></div></dl>' +
-            '<p class="opening-hours__note">An Feiertagen geschlossen</p>'
+            '<p class="opening-hours__note">An Feiertagen geschlossen</p>',
         )
     })
 
@@ -463,7 +463,7 @@ describe('Business footer (§S3.1 "Footer", D3)', () => {
     it('renders three columns: name and address, opening hours, the footer-extra seam', () => {
         const footer = footerOf(renderPage('default', { meta: { title: 'About' } }))
         expect(footer).toMatch(
-            /^<footer class="site-footer"><div class="site-footer__inner"><div class="site-footer__cols"><div class="site-footer__col"><h2 class="site-footer__heading">Bäckerei Brot &amp; Zeit<\/h2><address class="address">[\s\S]*<\/address><\/div><div class="site-footer__col"><h2 class="site-footer__heading">Opening hours<\/h2><dl class="opening-hours">[\s\S]*<\/p><\/div><div class="site-footer__col"><\/div><\/div><p class="site-footer__copy">/
+            /^<footer class="site-footer"><div class="site-footer__inner"><div class="site-footer__cols"><div class="site-footer__col"><h2 class="site-footer__heading">Bäckerei Brot &amp; Zeit<\/h2><address class="address">[\s\S]*<\/address><\/div><div class="site-footer__col"><h2 class="site-footer__heading">Opening hours<\/h2><dl class="opening-hours">[\s\S]*<\/p><\/div><div class="site-footer__col"><\/div><\/div><p class="site-footer__copy">/,
         )
     })
 
@@ -472,7 +472,7 @@ describe('Business footer (§S3.1 "Footer", D3)', () => {
         expect(footerOf(renderPage('default', { config, meta: { title: 'About' } }))).toContain('</div><div class="site-footer__col"></div><div class="site-footer__col"></div></div>')
         const bare = footerOf(renderPage('default', { business: undefined, meta: { title: 'About' } }))
         expect(bare).toContain(
-            '<div class="site-footer__cols"><div class="site-footer__col"><h2 class="site-footer__heading">Brot &amp; Zeit</h2></div><div class="site-footer__col"></div><div class="site-footer__col"></div></div>'
+            '<div class="site-footer__cols"><div class="site-footer__col"><h2 class="site-footer__heading">Brot &amp; Zeit</h2></div><div class="site-footer__col"></div><div class="site-footer__col"></div></div>',
         )
     })
 })

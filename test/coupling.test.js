@@ -3,8 +3,8 @@
 // §S2.5, §S2.7 and §S3.5 demand of the stylesheet itself: every token read
 // with the default of config/theme.yaml, no motion outside the
 // reduced-motion query, and the contact form's hidden parts left alone.
-import fs from 'fs'
-import path from 'path'
+import fs from 'node:fs'
+import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { ROOT, loadYaml } from './helpers/site.js'
 import { PLUGIN_CLASSES, PUBLIC_CLASSES, UNSTYLED_PLUGIN_CLASSES } from './helpers/contract.js'

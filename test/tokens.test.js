@@ -2,7 +2,7 @@
 // custom properties; a site override changes only its token, every other one
 // stays at the default read from config/theme.yaml; a value with `}` is not
 // emitted.
-import path from 'path'
+import path from 'node:path'
 import { describe, expect, inject, it } from 'vitest'
 import { ROOT, loadYaml } from './helpers/site.js'
 import { page, pages } from './helpers/html.js'
@@ -14,7 +14,7 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const declaration = (group, name, value) => new RegExp(`${escape(property(group, name))}:\\s*${escape(String(value))};`)
 const styleOf = (html) => (/<style>([\s\S]*?)<\/style>/.exec(html) || [])[1] || ''
 const tokens = Object.entries(config.tokens).flatMap(([group, values]) =>
-    Object.entries(values).map(([name, value]) => ({ group, name, value }))
+    Object.entries(values).map(([name, value]) => ({ group, name, value })),
 )
 
 describe('Tokens', () => {

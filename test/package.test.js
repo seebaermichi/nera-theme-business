@@ -1,9 +1,9 @@
 // §S7 "Package": the tarball and the package.json fields of §S2.1 / §S3.5.
-import fs from 'fs'
-import os from 'os'
-import path from 'path'
-import { fileURLToPath } from 'url'
-import { execFileSync } from 'child_process'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { execFileSync } from 'node:child_process'
 import { describe, expect, it } from 'vitest'
 import { PLUGIN_CLASSES } from './helpers/contract.js'
 
@@ -15,7 +15,7 @@ const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf-8')
 const PEERS = Object.fromEntries(Object.entries(PLUGIN_CLASSES).map(([name, { range }]) => [name, range]))
 
 describe('Package', () => {
-    it('npm pack lists only package.json, README.md, LICENSE and files under views/, assets/, config/', () => {
+    it('npm pack lists only package.json, README.md, LICENSE, CHANGELOG.md and files under views/, assets/, config/', () => {
         // npm ≤ 11 prints an array of reports, npm 12 an object keyed by
         // package name (the publish workflow installs npm@latest).
         const reports = JSON.parse(
@@ -23,7 +23,7 @@ describe('Package', () => {
                 cwd: ROOT,
                 encoding: 'utf-8',
                 stdio: ['ignore', 'pipe', 'ignore'],
-            })
+            }),
         )
         const [report] = Array.isArray(reports) ? reports : Object.values(reports)
         const files = report.files.map((file) => file.path).sort()
@@ -32,7 +32,7 @@ describe('Package', () => {
         expect(files).toContain('README.md')
         expect(files).toContain('LICENSE')
         for (const file of files) {
-            expect(file).toMatch(/^(package\.json|README\.md|LICENSE|(views|assets|config)\/.+)$/)
+            expect(file).toMatch(/^(package\.json|README\.md|LICENSE|CHANGELOG\.md|(views|assets|config)\/.+)$/)
             expect(file.startsWith('views/vendor/')).toBe(false)
             expect(file.endsWith('.js')).toBe(false)
         }
@@ -47,10 +47,10 @@ describe('Package', () => {
         expect(pkg.type).toBe('module')
         expect(pkg.license).toBe('MIT')
         expect(pkg.description).toBe(
-            'Nera theme for small-business, organisation and portfolio sites — presentation only.'
+            'Nera theme for small-business, organisation and portfolio sites — presentation only.',
         )
         expect(pkg.keywords).toEqual(['nera', 'nera-theme'])
-        expect(pkg.files).toEqual(['views', 'assets', 'config'])
+        expect(pkg.files).toEqual(['views', 'assets', 'config', 'CHANGELOG.md'])
         expect(pkg.exports).toEqual({ './package.json': './package.json' })
         expect(pkg.engines).toEqual({ node: '>=22.12.0' })
         expect(pkg.nera).toEqual({ generator: '>=4.15.0' })
@@ -84,7 +84,7 @@ describe('Package', () => {
         for (const [name, range] of Object.entries(PEERS)) {
             expect(pkg.devDependencies[name]).toBe(range)
         }
-        expect(pkg.devDependencies['@nera-static/nera']).toBe('^1.12.0')
+        expect(pkg.devDependencies['@nera-static/nera']).toBe('^1.31.0')
     })
 
     it('is in the form npm pkg fix writes', () => {

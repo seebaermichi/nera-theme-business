@@ -2,8 +2,8 @@
 // pages and every url() of the built CSS is root-absolute or a fragment;
 // assets/ holds no http(s):// outside comments; a foreign extra_css entry is
 // not linked.
-import fs from 'fs'
-import path from 'path'
+import fs from 'node:fs'
+import path from 'node:path'
 import { describe, expect, inject, it } from 'vitest'
 import { ROOT } from './helpers/site.js'
 import { attr, listFiles, pages, tags } from './helpers/html.js'
