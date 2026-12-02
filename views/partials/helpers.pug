@@ -1,16 +1,18 @@
-//- The shared functions every view calls (ROADMAP-themes §S2.2). Included by
-//- layouts/layout.pug before anything that uses them; a site that overrides
-//- the layout includes this file too.
+//- The contract functions every view and a site's own layout may call, and
+//- neraTheme, the object that holds the theme's internal helpers (not part of
+//- the contract). Included by layouts/layout.pug before anything uses them.
 //-
 //- Pug compiles a page and everything it includes into one function, so a
 //- top-level name here would clash with a `const` of the same name in any
 //- included template (plugin-tags' tag-overview declares `lang`, for one).
-//- The theme therefore declares only the six helpers of §S2.2 and one object,
-//- `themeBusiness`, which holds the rest and is not contract.
+//- The theme declares only its contract functions and the one object
+//- `neraTheme`, under the same name in every Nera theme.
 -
-    // The language a page is in: its own `lang`, else the site's.
+    // The language of a page (`{ meta }`): its own `lang`, else the site's,
+    // else `en`, each trimmed, as core picks the language of t().
     function pageLang(page) {
-        return (page && page.meta && page.meta.lang) || app.lang
+        const text = (value) => (typeof value === 'string' ? value.trim() : '')
+        return text(page && page.meta && page.meta.lang) || text(app.lang) || 'en'
     }
 
     // Whether a page is in the current page's language.
@@ -18,23 +20,23 @@
         return pageLang(page) === pageLang({ meta })
     }
 
-    // The home page of a language (§S2.8, rule 2), falling back to `/`.
+    // The home page of a language (rule 2), falling back to `/`.
     function homeHref(lang) {
-        const home = themeBusiness.homePage(lang)
+        const home = neraTheme.homePage(lang)
         return home ? home.meta.href : '/'
     }
 
     // Formatted in UTC: a YAML date is midnight UTC, so a build machine in a
     // time zone west of UTC would otherwise print the day before.
     function formatDate(value, lang) {
-        const date = themeBusiness.toDate(value)
+        const date = neraTheme.toDate(value)
         return date
             ? date.toLocaleDateString(lang, { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })
             : ''
     }
 
     function isoDate(value) {
-        const date = themeBusiness.toDate(value)
+        const date = neraTheme.toDate(value)
         return date ? date.toISOString().slice(0, 10) : ''
     }
 
@@ -46,7 +48,7 @@
         return undefined
     }
 
-    const themeBusiness = (() => {
+    const neraTheme = (() => {
         const config = (app.theme && app.theme.config) || {}
         const pages = () => (Array.isArray(pagesData) ? pagesData : []).filter((page) => page && page.meta)
         const byHref = (a, b) => String(a.meta.href).localeCompare(String(b.meta.href))
@@ -66,22 +68,27 @@
                 .filter((page) => page.meta.layout && page.meta.filename === 'index.html' && pageLang(page) === lang)
                 .sort((a, b) => String(a.meta.dirname).length - String(b.meta.dirname).length || byHref(a, b))[0] || null
 
-        // The `:root{…}` rule of the design tokens (§S2.5), or '' when no
-        // token survives. A value is kept only if it is a string or number
-        // without `<`, `>`, `{`, `}` or `;`, a group or token name only if it
-        // is made of letters, digits, `-` and `_`.
+        // A token name made of letters, digits, `_` and `-`; a value that is a
+        // string or number without a character that could end the rule or the
+        // <style> element.
+        const SAFE_NAME = /^[\w-]+$/
+        const UNSAFE_VALUE = /[<>{};]/
+        const safeValue = (value) => ['string', 'number'].includes(typeof value) && !UNSAFE_VALUE.test(String(value))
+
+        // config/theme.yaml's tokens as one `:root{…}` rule of --theme-<group>-<name>
+        // properties (`_` written as `-`), without whitespace as in every Nera
+        // theme, or '' when there is none.
         const tokenRule = () => {
-            const tokens = config.tokens && typeof config.tokens === 'object' ? config.tokens : {}
-            const safe = (v) => ['string', 'number'].includes(typeof v) && !/[<>{};]/.test(String(v))
-            const safeName = (n) => /^[A-Za-z0-9_-]+$/.test(n)
-            const decls = []
+            const tokens = (app.theme && app.theme.config && app.theme.config.tokens) || {}
+            const declarations = []
             for (const [group, values] of Object.entries(tokens)) {
-                if (!values || typeof values !== 'object' || !safeName(group)) continue
+                if (!SAFE_NAME.test(group) || !values || typeof values !== 'object') continue
                 for (const [name, value] of Object.entries(values)) {
-                    if (safeName(name) && safe(value)) decls.push(`--theme-${group}-${name.replace(/_/g, '-')}:${value};`)
+                    if (!SAFE_NAME.test(name) || !safeValue(value)) continue
+                    declarations.push(`--theme-${group}-${name.replace(/_/g, '-')}:${value};`)
                 }
             }
-            return decls.length ? `:root{${decls.join('')}}` : ''
+            return declarations.length ? `:root{${declarations.join('')}}` : ''
         }
 
         // `extra_css` entries that are root-absolute paths: one leading `/`,
@@ -99,13 +106,13 @@
                 .filter((entry) => entry && typeof entry.label === 'string' && hrefFor(entry.href, lang))
                 .map((entry) => ({ label: entry.label, href: hrefFor(entry.href, lang) }))
 
-        // The language switch (§S2.8): every language of `app.translations`,
+        // The language switch: every language of `app.translations`,
         // the page's own as `current`, each other one linked to the page with
         // the same `slug` in that language, else to that language's home; a
         // language with neither is left out. Empty, so the switch is not
         // rendered, when there are fewer than two translations or no other
         // language is left.
-        const languageSwitch = (lang) => {
+        const languageLinks = (lang) => {
             const translations = app.translations || {}
             const slug = meta.slug
             const links = Object.keys(translations)
@@ -124,7 +131,7 @@
             return Object.keys(translations).length >= 2 && links.some((link) => !link.current) ? links : []
         }
 
-        // The business's facts (§S3.1), from the site's config/app.yaml.
+        // The business's facts, from the site's config/app.yaml.
         const business = () => (app.business && typeof app.business === 'object' ? app.business : {})
         const text = (value) => (typeof value === 'string' || typeof value === 'number' ? String(value).trim() : '')
         const businessName = () => text(business().name) || app.name
@@ -140,7 +147,7 @@
         const email = () => text(business().email)
         const hasAddress = () => addressLines().length > 0 || Boolean(phone() || email())
 
-        // A tel: link needs the number without spaces (§S3.1).
+        // A tel: link needs the number without spaces.
         const phoneHref = () => 'tel:' + phone().replace(/\s+/g, '')
 
         // The rows of `business.hours` that say something: `days` set, and
@@ -153,7 +160,7 @@
         const hoursNote = () => (hours().length ? text(business().hours_note) : '')
         const showFooterHours = () => !(config.footer && config.footer.show_hours === false)
 
-        // The home hero's buttons (§S3.1a): `cta`, then `cta_secondary`, each
+        // The home hero's buttons: `cta`, then `cta_secondary`, each
         // only with both a label and an href, so no empty link is rendered.
         const heroActions = () => {
             const hero = meta.hero && typeof meta.hero === 'object' ? meta.hero : {}
@@ -163,7 +170,7 @@
                 .map((action) => ({ label: text(action.label), href: text(action.href), secondary: action.secondary }))
         }
 
-        // `meta.cards` (§S3.1 "Cards"): entries with a title; `href` optional.
+        // `meta.cards`: entries with a title; `href` optional.
         const cards = () =>
             (Array.isArray(meta.cards) ? meta.cards : [])
                 .filter((card) => card && text(card.title))
@@ -173,7 +180,7 @@
         // trailing one (the root is `/`).
         const dirPath = (value) => '/' + String(value).replace(/^\/+|\/+$/g, '')
 
-        // The child pages of a list page (§S3.1b): rendered (a `layout`), in
+        // The child pages of a list page: rendered (a `layout`), in
         // the page's language, in `meta.list_dir` (default: the page's own
         // folder), not the page itself. Numeric `order` first, ascending; then
         // by title, then href, so the order never depends on pagesData's.
@@ -195,7 +202,7 @@
         }
 
         return {
-            toDate, homePage, tokenRule, extraCss, footerLinks, languageSwitch,
+            toDate, homePage, tokenRule, extraCss, footerLinks, languageLinks,
             businessName, addressLines, phone, email, hasAddress, phoneHref, hours, hoursNote, showFooterHours,
             heroActions, cards, childPages,
         }

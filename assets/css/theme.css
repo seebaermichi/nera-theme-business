@@ -1,13 +1,13 @@
 /*
- * @nera-static/theme-business — "Crust" (ROADMAP-themes §S3.4).
+ * @nera-static/theme-business — "Crust".
  *
  * A cream page under a rust top rule; a system sans-serif for running text,
  * a serif for headings; the home hero and the footer are dark bands in the
  * text colour. Cards sit in an auto-fill grid with a hairline border, the
  * footer has three columns that collapse to one. Every token is read as
  * var(--theme-…, <default>), so the page is styled even without the inline
- * token style element. Selectors use the theme's public classes (§S3.6) and the
- * plugin classes of §S3.5 only; contact-form__decoy and
+ * token style element. Selectors use the theme's public classes and the
+ * plugin classes its README lists only; contact-form__decoy and
  * contact-form__recipient are never styled, they must stay hidden.
  *
  * No animation, no smooth scrolling; transitions only for visitors who have

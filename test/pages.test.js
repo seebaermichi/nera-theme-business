@@ -29,11 +29,15 @@ describe('Every built page', () => {
         }
     })
 
-    it('carries the page language in <html lang>', () => {
-        for (const { file, html } of pages(pub)) {
-            expect(html, file).toMatch(file.startsWith(`de${path.sep}`) ? /<html lang="de">/ : /<html lang="en">/)
-        }
-    })
+    // lang: no `lang` in config/app.yaml nor in the English pages, so their
+    // <html lang> is the fallback `en`
+    for (const name of ['default', 'lang']) {
+        it(`${name}: carries the page language in <html lang>`, () => {
+            for (const { file, html } of pages(builds[name].public)) {
+                expect(html, file).toMatch(file.startsWith('de/') ? /<html lang="de">/ : /<html lang="en">/)
+            }
+        })
+    }
 
     it('has scripts only from plugin-contact-form, inside div.contact__form of the contact pages', () => {
         for (const { file, html } of pages(pub)) {

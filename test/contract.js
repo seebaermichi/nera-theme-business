@@ -199,7 +199,7 @@ export const CONTRACT = {
     pageTypes: PAGE_TYPES,
     blocks: BLOCKS,
     helpers: HELPERS,
-    globals: ['themeBusiness'],
+    globals: ['neraTheme'],
     keys: THEME_KEYS,
     tokens: TOKENS,
     values: {

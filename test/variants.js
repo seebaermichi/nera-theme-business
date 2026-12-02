@@ -2,7 +2,7 @@
 // the tests read back from them.
 import fs from 'node:fs'
 import path from 'node:path'
-import { loadYaml, writeFiles } from '@nera-static/test-utils'
+import { listFiles, loadYaml, writeFiles } from '@nera-static/test-utils'
 import { appendYaml } from '@nera-static/test-utils/theme'
 
 export const ROOT = path.resolve(import.meta.dirname, '..')
@@ -61,4 +61,13 @@ export const VARIANTS = {
     },
     // Subdirectory deploy.
     sub: (site) => appendYaml(site, 'app.yaml', `base_path: ${BASE_PATH}`),
+    // No `lang` in config/app.yaml and none in the English pages: their
+    // <html lang> falls back to `en`.
+    lang: (site) => {
+        const edit = (file, change) => fs.writeFileSync(file, change(fs.readFileSync(file, 'utf-8')))
+        edit(path.join(site, 'config', 'app.yaml'), (text) => text.replace(/^lang: .*\n/m, ''))
+        for (const file of listFiles(path.join(site, 'pages'), ['.md'])) {
+            edit(path.join(site, 'pages', file), (text) => text.replace(/^lang: en\n/m, ''))
+        }
+    },
 }
