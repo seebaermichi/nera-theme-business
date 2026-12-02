@@ -41,7 +41,7 @@ describe('Every built page', () => {
             expect(countTags(html, 'script'), file).toBe(isContact ? 2 : 0)
             if (!isContact) continue
             const form = elementByClass(html, 'div', 'contact__form')
-            expect(tags(form, 'script'), file).toEqual([' type="application/json" data-contact-config', ' src="/js/contact-form.js"'])
+            expect(tags(form, 'script'), file).toEqual([' type="application/json" data-contact-config', ' src="/_nera/contact-form.js"'])
         }
     })
 

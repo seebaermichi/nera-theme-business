@@ -91,8 +91,7 @@ describe('Fixture setup (§S6)', () => {
                 expect(fs.readFileSync(path.join(dir, file), 'utf-8'), `${name}/${file}`).toBe(fs.readFileSync(path.join(published, file), 'utf-8'))
             }
         }
-        expect(fs.readFileSync(path.join(SITE, 'theme', 'assets', 'js', 'contact-form.js'), 'utf-8')).toBe(
-            fs.readFileSync(path.join(ROOT, 'node_modules', '@nera-static', 'plugin-contact-form', 'views', 'contact-form.js'), 'utf-8'),
-        )
+        // plugin-contact-form ships its script to /_nera/ itself: no copy in the site
+        expect(fs.existsSync(path.join(SITE, 'theme', 'assets', 'js'))).toBe(false)
     })
 })

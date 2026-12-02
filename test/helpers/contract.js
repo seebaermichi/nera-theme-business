@@ -121,7 +121,7 @@ export const PUBLIC_CLASSES = [...SHELL_CLASSES, ...BUSINESS_CLASSES]
 // §S3.5 with the peer floors decided for 1.0.0 (D5, §S8).
 export const PLUGIN_CLASSES = {
     '@nera-static/plugin-contact-form': {
-        range: '^1.1.1',
+        range: '^2.0.0',
         classes: [
             'contact-form',
             'contact-form__intro',
@@ -151,7 +151,7 @@ export const PLUGIN_CLASSES = {
         classes: ['nav', 'nav--list', 'nav__item', 'nav__link', 'nav__link--active', 'nav__link--active-path'],
     },
     '@nera-static/plugin-social-media-links': {
-        range: '^2.3.0',
+        range: '^3.0.0',
         classes: [
             'social-media-links',
             'social-media-links__list',

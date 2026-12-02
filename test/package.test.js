@@ -68,10 +68,10 @@ describe('Package', () => {
 
     it('declares every plugin of §S3.5 as an optional peer at the decided range', () => {
         expect(PEERS).toEqual({
-            '@nera-static/plugin-contact-form': '^1.1.1',
+            '@nera-static/plugin-contact-form': '^2.0.0',
             '@nera-static/plugin-images': '^1.0.2',
             '@nera-static/plugin-navigation': '^3.1.0',
-            '@nera-static/plugin-social-media-links': '^2.3.0',
+            '@nera-static/plugin-social-media-links': '^3.0.0',
         })
         expect(pkg.peerDependencies).toEqual(PEERS)
         expect(Object.keys(pkg.peerDependenciesMeta).sort()).toEqual(Object.keys(PEERS).sort())

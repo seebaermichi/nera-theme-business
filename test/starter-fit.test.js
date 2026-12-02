@@ -1,7 +1,7 @@
 // §S7 "Starter fit (business)": the contact page renders plugin-contact-form's
 // form through the contact-form seam, every control associated with a label
 // (`a11y-form-label` clean, the rule at `error`). The form's client script is
-// the site's own, same-origin and storage-free, so the `privacy-*` rules have
+// the plugin's, served from the site's own origin (/_nera/), storage-free and storage-free, so the `privacy-*` rules have
 // nothing to find.
 import fs from 'node:fs'
 import path from 'node:path'
@@ -74,8 +74,8 @@ describe('Starter fit (business)', () => {
         expect(builds.default.check.code).toBe(0)
     })
 
-    it('serves the form\'s client script from the site itself, without device storage or another host', () => {
-        const script = fs.readFileSync(path.join(pub, 'js', 'contact-form.js'), 'utf-8')
+    it('serves the form\'s client script, shipped by the plugin, from the site itself, without device storage or another host', () => {
+        const script = fs.readFileSync(path.join(pub, '_nera', 'contact-form.js'), 'utf-8')
         expect(script).not.toMatch(/localStorage|sessionStorage|indexedDB|document\.cookie|https?:\/\//)
     })
 })
