@@ -6,8 +6,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { createRequire } from 'node:module'
 import { describe, expect, inject, it } from 'vitest'
-import { ROOT, SITE, loadYaml } from './helpers/site.js'
-import { page } from './helpers/html.js'
+import { loadYaml, page } from '@nera-static/test-utils'
+import { ROOT, SITE } from './variants.js'
 
 const builds = inject('builds')
 const json = (run) => JSON.parse(run.stdout)
@@ -66,6 +66,9 @@ describe('Without plugins (validate and check)', () => {
             const html = page(build.public, file)
             for (const name of classes) expect(html, `${file} ${name}`).toContain(`<div class="${name}"></div>`)
         }
-        expect(themeCss).toMatch(/\.hero__media:empty[\s\S]*\.card__media:empty[\s\S]*\.contact__form:empty[\s\S]*\.site-footer__col:empty/)
+        expect(themeCss).toMatch(new RegExp(
+            /\.hero__media:empty[\s\S]*\.card__media:empty[\s\S]*/.source +
+            /\.contact__form:empty[\s\S]*\.site-footer__col:empty/.source,
+        ))
     })
 })

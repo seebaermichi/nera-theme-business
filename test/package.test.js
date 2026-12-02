@@ -2,12 +2,11 @@
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
 import { describe, expect, it } from 'vitest'
-import { PLUGIN_CLASSES } from './helpers/contract.js'
+import { PLUGIN_CLASSES } from './contract.js'
+import { ROOT } from './variants.js'
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf-8'))
 
 // §S3.5 peers at the floors of §S8's carry-forward (plan D5), from the one

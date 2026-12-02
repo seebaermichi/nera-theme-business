@@ -75,11 +75,6 @@
     "nera-stan": {
         "ignores": [
             "test/site/theme/views/vendor/"
-        ],
-        "skip": {
-            "nera/test-helpers": "temporary: a later commit moves the tests onto @nera-static/test-utils",
-            "@stylistic/max-len": "temporary: a later commit rewrites the long test lines",
-            "no-control-regex": "temporary: a later commit drops the ANSI stripping of the build log"
-        }
+        ]
     }
 }

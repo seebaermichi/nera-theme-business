@@ -5,14 +5,16 @@
 // root's node_modules, and no scaffold-default view shadows the theme's.
 import fs from 'node:fs'
 import path from 'node:path'
+import { stripVTControlCharacters } from 'node:util'
 import { createRequire } from 'node:module'
 import { describe, expect, inject, it } from 'vitest'
-import { PLUGINS, ROOT, SITE, frontmatter } from './helpers/site.js'
-import { listFiles } from './helpers/html.js'
+import { frontmatter, listFiles } from '@nera-static/test-utils'
+import { PLUGINS } from './contract.js'
+import { ROOT, SITE } from './variants.js'
 
 const builds = inject('builds')
 // core colours its success lines; strip the ANSI codes before reading the log
-const logOf = ({ build }) => `${build.stdout}\n${build.stderr}`.replace(/\x1b\[[0-9;]*m/g, '')
+const logOf = ({ build }) => stripVTControlCharacters(`${build.stdout}\n${build.stderr}`)
 
 describe('Builds clean', () => {
     it('exits 0', () => {

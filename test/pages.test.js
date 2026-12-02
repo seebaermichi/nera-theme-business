@@ -4,9 +4,9 @@
 // every theme string translated on German pages (§S6, item 7).
 import path from 'node:path'
 import { describe, expect, inject, it } from 'vitest'
-import { SITE, loadYaml } from './helpers/site.js'
-import { T_KEYS } from './helpers/contract.js'
-import { attr, countTags, elementByClass, page, pages, stripTags, tags } from './helpers/html.js'
+import { attr, countTags, elementByClass, loadYaml, page, pages, stripTags, tags } from '@nera-static/test-utils'
+import { T_KEYS } from './contract.js'
+import { SITE } from './variants.js'
 
 const builds = inject('builds')
 const pub = builds.default.public
@@ -55,11 +55,17 @@ describe('Every built page', () => {
 describe('Page types (§S3.1)', () => {
     it('home: the hero holds the <h1>, the text, both buttons and the image from the hero-media seam', () => {
         const hero = elementByClass(page(pub, 'index.html'), 'section', 'hero')
-        expect(hero).toMatch(/^\s*<div class="hero__inner">\s*<h1 class="hero__title">Bread that takes its time\.<\/h1>\s*<p class="hero__text">/)
+        expect(hero).toMatch(new RegExp(
+            /^\s*<div class="hero__inner">\s*/.source +
+            /<h1 class="hero__title">Bread that takes its time\.<\/h1>\s*<p class="hero__text">/.source,
+        ))
         expect(hero).toContain('<p class="hero__actions"><a class="button" href="/contact.html">Order for pickup</a><a class="button button--secondary" href="/projects/bakehouse.html">Our bakehouse</a></p>')
         const media = elementByClass(hero, 'div', 'hero__media')
         expect(media).toMatch(/<picture>/)
-        expect(media).toMatch(/<img class="hero__image" [^>]*alt="Loaves of sourdough bread on a wooden counter"[^>]*loading="eager" fetchpriority="high">/)
+        expect(media).toMatch(new RegExp(
+            /<img class="hero__image" [^>]*alt="Loaves of sourdough bread on a wooden counter"/.source +
+            /[^>]*loading="eager" fetchpriority="high">/.source,
+        ))
         expect(page(pub, 'de/index.html')).toContain('<h1 class="hero__title">Brot, das sich Zeit nimmt.</h1>')
     })
 
@@ -79,7 +85,11 @@ describe('Page types (§S3.1)', () => {
 
     it('default: header with h1 and lead, body, cards with h2 titles when there is no cards_title', () => {
         const main = elementByClass(page(pub, 'services.html'), 'main', 'site-main')
-        expect(main).toMatch(/^\s*<header class="page__header">\s*<h1 class="page__title">Services<\/h1>\s*<p class="page__lead">What you can order, book and pick up\.<\/p>\s*<\/header>\s*<div class="page__body">/)
+        expect(main).toMatch(new RegExp(
+            /^\s*<header class="page__header">\s*<h1 class="page__title">Services<\/h1>\s*/.source +
+            /<p class="page__lead">What you can order, book and pick up\.<\/p>\s*/.source +
+            /<\/header>\s*<div class="page__body">/.source,
+        ))
         expect(main).not.toContain('cards__title')
         expect(main).toContain('<h2 class="card__title"><a class="card__link" href="/contact.html">Cakes to order</a></h2>')
         expect(main).not.toContain('opening-hours')
@@ -149,7 +159,8 @@ describe('Page types (§S3.1)', () => {
         it(`list (${lang}): one card per child page of its folder and language, by order, then title`, () => {
             const list = elementByClass(page(pub, file), 'ul', 'cards cards--list')
             expect(countTags(list, 'li')).toBe(3)
-            const links = [...list.matchAll(/<h2 class="card__title"><a class="card__link" href="([^"]+)">([^<]+)<\/a><\/h2>/g)].map((m) => [m[1], m[2]])
+            const card = /<h2 class="card__title"><a class="card__link" href="([^"]+)">([^<]+)<\/a><\/h2>/g
+            const links = [...list.matchAll(card)].map((m) => [m[1], m[2]])
             expect(links).toEqual(expected)
             // every card has the media seam; only the project with an image fills it
             expect(countTags(list, 'div')).toBe(3)
@@ -160,13 +171,21 @@ describe('Page types (§S3.1)', () => {
 
     it('list: the card text is the child page\'s description', () => {
         const list = elementByClass(page(pub, 'projects/index.html'), 'ul', 'cards cards--list')
-        expect(list).toMatch(/<h2 class="card__title"><a class="card__link" href="\/projects\/courses\.html">Baking courses<\/a><\/h2>\s*<p class="card__text">Learn to bake sourdough bread in a Saturday workshop\.<\/p>/)
+        expect(list).toMatch(new RegExp(
+            /<h2 class="card__title">/.source +
+            /<a class="card__link" href="\/projects\/courses\.html">Baking courses<\/a><\/h2>\s*/.source +
+            /<p class="card__text">Learn to bake sourdough bread in a Saturday workshop\.<\/p>/.source,
+        ))
     })
 
     it('gallery: every captioned image is a figure.nera-image directly in div.page__body.gallery', () => {
         for (const file of ['projects/bakehouse.html', 'de/projekte/backstube.html']) {
             const html = page(pub, file)
-            expect(html, file).toMatch(/<header class="page__header">\s*<h1 class="page__title">[^<]+<\/h1>\s*<p class="page__lead">[^<]+<\/p>\s*<\/header>\s*<div class="page__body gallery">\s*<figure class="nera-image">/)
+            expect(html, file).toMatch(new RegExp(
+                /<header class="page__header">\s*<h1 class="page__title">[^<]+<\/h1>\s*/.source +
+                /<p class="page__lead">[^<]+<\/p>\s*/.source +
+                /<\/header>\s*<div class="page__body gallery">\s*<figure class="nera-image">/.source,
+            ))
             const body = elementByClass(html, 'div', 'page__body')
             expect(countTags(body, 'figure'), file).toBe(3)
             expect(countTags(body, 'figcaption'), file).toBe(3)
@@ -183,7 +202,9 @@ describe('Footer and language switch', () => {
         const footer = elementByClass(page(pub, 'about.html'), 'footer', 'site-footer')
         const cols = footer.split('<div class="site-footer__col">').slice(1)
         expect(cols.length).toBe(3)
-        expect(cols[0]).toMatch(/^\s*<h2 class="site-footer__heading">Brot &amp; Zeit<\/h2>\s*<address class="address">/)
+        expect(cols[0]).toMatch(
+            /^\s*<h2 class="site-footer__heading">Brot &amp; Zeit<\/h2>\s*<address class="address">/,
+        )
         expect(cols[1]).toMatch(/^\s*<h2 class="site-footer__heading">Opening hours<\/h2>\s*<dl class="opening-hours">/)
         expect(cols[2]).toMatch(/<nav class="social-media-links" aria-label="Social media">/)
         expect(footer).toContain('<nav class="site-footer__legal" aria-label="Legal"><a href="/imprint.html">Imprint</a><a href="/privacy.html">Privacy</a></nav>')
@@ -235,7 +256,9 @@ describe('Translations (§S6, item 7)', () => {
             app.business.hours_note,
         ]
         for (const key of keys) expect(de[key], key).toBeTruthy()
-        for (const lang of Object.keys(app.translations)) expect(app.translations[lang].language_name, lang).toBeTruthy()
+        for (const lang of Object.keys(app.translations)) {
+            expect(app.translations[lang].language_name, lang).toBeTruthy()
+        }
     })
 
     it('renders no theme key untranslated on a German page', () => {

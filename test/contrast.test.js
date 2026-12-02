@@ -4,8 +4,8 @@
 // they print text in are checked too.
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { contrast } from '@nera-static/test-utils'
-import { ROOT, loadYaml } from './helpers/site.js'
+import { contrast, loadYaml } from '@nera-static/test-utils'
+import { ROOT } from './variants.js'
 
 // The defaults are written in the short form where one exists (`#fff`);
 // the contrast helper reads `#rrggbb` only.

@@ -1,13 +1,13 @@
 // §S7 "Starter fit (business)": the contact page renders plugin-contact-form's
 // form through the contact-form seam, every control associated with a label
 // (`a11y-form-label` clean, the rule at `error`). The form's client script is
-// the plugin's, served from the site's own origin (/_nera/), storage-free and storage-free, so the `privacy-*` rules have
+// the plugin's, served from the site's own origin (/_nera/), storage-free, so the `privacy-*` rules have
 // nothing to find.
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, inject, it } from 'vitest'
-import { SITE, loadYaml } from './helpers/site.js'
-import { attr, elementByClass, page, tags } from './helpers/html.js'
+import { attr, elementByClass, loadYaml, page, tags } from '@nera-static/test-utils'
+import { SITE } from './variants.js'
 
 const builds = inject('builds')
 const pub = builds.default.public
@@ -51,9 +51,15 @@ describe('Starter fit (business)', () => {
                 expect(form, name).toMatch(new RegExp(`class="[^"]*\\b${name}(?![\\w-])`))
             }
             const group = elementByClass(form, 'div', 'contact-form__options')
-            expect(group).toMatch(/^\s*<label class="contact-form__label contact-form__label--radio" for="contact-reply_by-0">/)
+            expect(group).toMatch(
+                /^\s*<label class="contact-form__label contact-form__label--radio" for="contact-reply_by-0">/,
+            )
             expect(tags(group, 'input').map((attrs) => attr(attrs, 'type'))).toEqual(['radio', 'radio'])
-            expect(form).toMatch(/<label class="contact-form__label contact-form__label--checkbox" for="contact-privacy"><input class="contact-form__input contact-form__input--checkbox" type="checkbox" id="contact-privacy"/)
+            expect(form).toMatch(new RegExp(
+                /<label class="contact-form__label contact-form__label--checkbox" for="contact-privacy">/.source +
+                /<input class="contact-form__input contact-form__input--checkbox" /.source +
+                /type="checkbox" id="contact-privacy"/.source,
+            ))
         })
     }
 

@@ -1,5 +1,6 @@
-// The theme's contract as ROADMAP-themes.md states it (§S2, §S3), in one
-// place for the tests.
+// The theme's contract: what a site may rely on. Renaming or removing any of
+// it is a breaking release. The suite tests (contract, coupling,
+// plugin-classes) and the theme's own tests read it.
 
 export const VIEWS = [
     'layouts/layout.pug',
@@ -118,7 +119,7 @@ export const BUSINESS_CLASSES = [
 
 export const PUBLIC_CLASSES = [...SHELL_CLASSES, ...BUSINESS_CLASSES]
 
-// §S3.5 with the peer floors decided for 1.0.0 (D5, §S8).
+// The plugin classes the theme styles (§S3.5), at the peer floors.
 export const PLUGIN_CLASSES = {
     '@nera-static/plugin-contact-form': {
         range: '^2.0.0',
@@ -163,10 +164,52 @@ export const PLUGIN_CLASSES = {
     },
 }
 
-// §S3.5: plugin-contact-form classes the theme must never style, as both
-// elements have to stay hidden.
+// The plugin data a view must never read (it reaches a page through a seam
+// the site fills).
+export const PLUGIN_DATA = ['contactForm', 'images', 'socialMediaLinks', 'nav']
+
+// The peers, in the order of PLUGIN_CLASSES.
+export const PLUGINS = Object.keys(PLUGIN_CLASSES)
+
+// Classes plugin-navigation builds at render time, matched by the source
+// that builds them.
+export const COMPUTED = {
+    nav: /navBlock = \(app\.nav && app\.nav\.navClass\) \|\| 'nav'/,
+    'nav--list': /`\$\{navBlock\}--list`/,
+    'nav__item': /`\$\{navBlock\}__item`/,
+    'nav__link': /`\$\{navBlock\}__link`/,
+    'nav__link--active': /'nav__link--active'/,
+    'nav__link--active-path': /'nav__link--active-path'/,
+}
+
+// plugin-contact-form classes the theme must never style, as both elements
+// have to stay hidden.
 export const UNSTYLED_PLUGIN_CLASSES = ['contact-form__decoy', 'contact-form__recipient']
 
-// The other theme's values, for "Distinct" (§S4.4, §S4.1).
-export const BLOG_FONT_BODY = 'Charter, \'Bitstream Charter\', \'Sitka Text\', Cambria, Georgia, serif'
+// The other theme's values, for "Distinct": theme-blog's default body font
+// and page types.
+export const BLOG_FONT_BODY =
+    'ui-sans-serif, system-ui, -apple-system, \'Segoe UI\', Roboto, \'Helvetica Neue\', Arial, sans-serif'
 export const BLOG_PAGE_TYPES = ['pages/default.pug', 'pages/home.pug', 'pages/post.pug', 'pages/archive.pug', 'pages/tag.pug']
+
+// The options of contractSuite (@nera-static/test-utils/theme).
+export const CONTRACT = {
+    views: [...VIEWS, ...BUSINESS_PARTIALS],
+    seams: [...SEAMS, ...BUSINESS_SEAMS],
+    pageTypes: PAGE_TYPES,
+    blocks: BLOCKS,
+    helpers: HELPERS,
+    globals: ['themeBusiness'],
+    keys: THEME_KEYS,
+    tokens: TOKENS,
+    values: {
+        'label': 'Business',
+        'extra_css': [],
+        'footer_links': [],
+        'footer': { show_hours: true },
+    },
+    tKeys: T_KEYS,
+    classes: PUBLIC_CLASSES,
+    pluginData: PLUGIN_DATA,
+    contentOutputOnly: true,
+}

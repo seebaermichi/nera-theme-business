@@ -4,12 +4,13 @@
 // follows with the stylesheet (validate.test.js).
 import fs from 'node:fs'
 import path from 'node:path'
+import { stripVTControlCharacters } from 'node:util'
 import { describe, expect, inject, it } from 'vitest'
-import { elementByClass, page, pages, tags } from './helpers/html.js'
+import { elementByClass, page, pages, tags } from '@nera-static/test-utils'
 
 const builds = inject('builds')
 const build = builds.noplugins
-const logOf = ({ build: b }) => `${b.stdout}\n${b.stderr}`.replace(/\x1b\[[0-9;]*m/g, '')
+const logOf = ({ build: b }) => stripVTControlCharacters(`${b.stdout}\n${b.stderr}`)
 // The inner HTML of every `div` with `className`, as a list: each opening
 // tag found, then elementByClass from there.
 const divsByClass = (html, className) =>
