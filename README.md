@@ -142,7 +142,6 @@ include /vendor/plugin-navigation/partials/link-list-navigation
 
 ```pug
 //- theme/views/partials/footer-extra.pug — npx nera-social-media-links
-//- Never include fontawesome-cdn-link.pug: it loads icons from a CDN.
 include /vendor/plugin-social-media-links/social-media-links
 ```
 
@@ -310,7 +309,7 @@ block main
 
 The views and partials, all part of the contract: `layouts/layout.pug`; `partials/head.pug`, `tokens.pug`, `helpers.pug`, `header.pug`, `lang-switch.pug`, `footer.pug`, `scripts.pug`, `page-header.pug` (the page's `<h1>` and lead), `cards.pug` (the `cards` of the page), `opening-hours.pug` and `address.pug` (from `app.business`); the seams above; `pages/home.pug`, `default.pug`, `contact.pug`, `list.pug`, `gallery.pug`.
 
-`partials/helpers.pug` defines the functions the views call: `pageLang(page)`, `sameLang(page)`, `homeHref(lang)`, `formatDate(value, lang)`, `isoDate(value)` and `hrefFor(value, lang)`. A layout of your own includes it first (`include ../partials/helpers.pug`). It also defines `themeBusiness`, an object the theme's own views use internally; it is not part of the contract.
+`partials/helpers.pug` defines the functions the views call: `pageLang(page)`, `sameLang(page)`, `homeHref(lang)`, `formatDate(value, lang)`, `isoDate(value)` and `hrefFor(value, lang)`. `pageLang(page)` is the page's `lang`, else the site's, else `en`, each trimmed. A layout of your own includes it first (`include ../partials/helpers.pug`). It also defines `neraTheme`, the object every Nera theme keeps its internal helpers in; it is not part of the contract.
 
 ### Classes
 
@@ -326,10 +325,10 @@ The plugin classes the theme styles, all optional peer dependencies:
 
 | plugin | peer range | classes |
 |---|---|---|
-| `@nera-static/plugin-contact-form` | `^1.1.1` | `contact-form` and its elements (`__intro`, `__field`, `__label`, `__label--checkbox`, `__label--radio`, `__label-text`, `__input`, `__input--textarea`, `__input--select`, `__input--checkbox`, `__input--radio`, `__input--error`, `__options`, `__consent`, `__status`, `__submit`); never `__decoy` or `__recipient`, which must stay hidden |
+| `@nera-static/plugin-contact-form` | `^2.0.0` | `contact-form` and its elements (`__intro`, `__field`, `__label`, `__label--checkbox`, `__label--radio`, `__label-text`, `__input`, `__input--textarea`, `__input--select`, `__input--checkbox`, `__input--radio`, `__input--error`, `__options`, `__consent`, `__status`, `__submit`); never `__decoy` or `__recipient`, which must stay hidden |
 | `@nera-static/plugin-images` | `^1.0.2` | `nera-image`, `nera-image__caption` |
 | `@nera-static/plugin-navigation` | `^3.1.0` | `nav`, `nav--list`, `nav__item`, `nav__link`, `nav__link--active`, `nav__link--active-path` — only inside `.site-header__nav`; keep the plugin's default class names |
-| `@nera-static/plugin-social-media-links` | `^2.3.0` | `social-media-links`, `social-media-links__list`, `__item`, `__link`, `__icon`, `__label` — only inside `.site-footer` |
+| `@nera-static/plugin-social-media-links` | `^3.0.0` | `social-media-links`, `social-media-links__list`, `__item`, `__link`, `__icon`, `__label` — only inside `.site-footer` |
 
 ## What your site must do
 
@@ -337,8 +336,8 @@ The theme guarantees its own markup. Your content and the plugin output are your
 
 1. Keep a `theme/views/` folder (optional with core 4.16.0 or later), and delete the `nera:scaffold-default` starter files from it.
 2. Publish every plugin template you use (`npx nera-<plugin>`) and fill the seams; keep plugin-navigation's default class names and call `+linkListNav` (with `rootPath` for a language folder).
-3. plugin-contact-form: `npx nera-contact-form` also publishes its client script to `theme/assets/js/contact-form.js`, which the form loads; the theme itself ships none. Give every field a `label`.
-4. Never include `fontawesome-cdn-link.pug`; set `open_in_new_tab: false` in `config/social-media-links.yaml`.
+3. plugin-contact-form: every build copies its client script to `/_nera/contact-form.js`, which the published form loads; the theme itself ships none. Give every field a `label`.
+4. Load no icon font from another host (plugin-social-media-links 3 no longer ships `fontawesome-cdn-link.pug`; delete an old copy); set `open_in_new_tab: false` in `config/social-media-links.yaml`.
 5. Set `footer_links` to your imprint and privacy pages, per language, with labels the legal checks recognise (`Imprint`/`Impressum`, `Privacy`/`Datenschutz`); legal texts cite § 5 DDG and the TDDDG, not the TMG or TTDSG.
 6. Translate every theme key, `language_name` per language, your `footer_links` labels and the `days` and `hours_note` of your opening hours.
 7. Start page bodies at `##`, give every image an `alt`, and the translations of one page the same `slug`.
@@ -367,7 +366,7 @@ The theme follows semantic versioning over its contract: view, partial, seam and
 ```bash
 npm ci
 npm run lint
-npx vitest run     # builds the fixture site in temporary copies and checks it
+npm test           # builds the fixture site in temporary copies and checks it (npm run test:watch watches)
 ```
 
 To look at the fixture site: `cd test/site && npx nera build && npx nera serve`.

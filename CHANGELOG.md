@@ -2,6 +2,47 @@
 
 All notable changes to `@nera-static/theme-business` are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and the theme follows [semantic versioning](https://semver.org/) over its contract (see the README).
 
+## [2.0.0] - 2026-12-02
+
+The theme on the conventions every Nera theme shares, and on the current majors of the plugins it styles. Its look, markup, classes, tokens and `config/theme.yaml` keys are unchanged.
+
+### Changed
+
+-   **BREAKING**: the object that holds the theme's internal helpers is `neraTheme` (was `themeBusiness`), the name every Nera theme uses, and its language switch helper is `neraTheme.languageLinks` (was `themeBusiness.languageSwitch`), as in `@nera-static/theme-blog`. The object is not part of the contract, but a layout or partial your site copied from the theme and that calls `themeBusiness.…` fails the build until it says `neraTheme.…` (see Migration).
+-   **BREAKING**: the optional peers are `@nera-static/plugin-contact-form` `^2.0.0` (was `^1.1.1`) and `@nera-static/plugin-social-media-links` `^3.0.0` (was `^2.3.0`). Their markup and classes are the same as before, so the theme styles them unchanged; a site still on an older major of one of them gets a peer conflict from npm until it updates that plugin.
+-   `pageLang(page)` trims the page's and the site's `lang` and falls back to `en`, and `<html lang>` is now `pageLang({ meta })`: the page's trimmed `lang`, else the site's, else `en`, as before for every site that sets a `lang`. A page in a site without any `lang` used to get `undefined` from `pageLang`; it now counts as English in the child-page lists, the footer links and the language switch.
+-   The README's "What your site must do" follows plugin-contact-form 2.0.0 (every build copies the form script to `/_nera/contact-form.js`) and plugin-social-media-links 3.0.0 (no `fontawesome-cdn-link.pug` any more).
+-   The token default `color.accent_text` is written `#fff` (was `#ffffff`): the same colour, so the page looks the same.
+-   `CHANGELOG.md` is in the package.
+-   Internal: `npm run lint` runs `nera-stan`, the tests use the theme suites of `@nera-static/test-utils`, and `npm test` runs the suite once (`npm run test:watch` watches). No published file names an internal spec section any more.
+
+### Migration from v1.x
+
+1.  Search your site's `theme/views/` for the old names and rename them:
+
+    ```bash
+    grep -rn 'themeBusiness' theme/views
+    ```
+
+    ```pug
+    //- before
+    each href in themeBusiness.extraCss()
+    each link in themeBusiness.languageSwitch(pageLang({ meta }))
+    //- after
+    each href in neraTheme.extraCss()
+    each link in neraTheme.languageLinks(pageLang({ meta }))
+    ```
+
+    A site that only fills the seams and never copied a theme file has nothing to change.
+
+2.  Update the plugins the theme styles, if your site uses them, to the majors it now names, and follow each plugin's own migration:
+
+    ```bash
+    npm install @nera-static/plugin-contact-form@^2.0.0 @nera-static/plugin-social-media-links@^3.0.0
+    ```
+
+    With plugin-contact-form 2, publish its template again (`npx nera-contact-form --force`) and delete `theme/assets/js/contact-form.js`: the form now loads `/_nera/contact-form.js`, which every build writes.
+
 ## [1.0.3] - 2026-10-25
 
 ### Fixed
