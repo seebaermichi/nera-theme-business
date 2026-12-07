@@ -1,6 +1,7 @@
 //- The front page: the hero, which holds the page's <h1>,
-//- then the facts (meta.facts), body, cards (meta.cards) and opening hours
-//- (meta.show_hours) under their h2, which is left out with the hours.
+//- then the facts (meta.facts), body, cards (meta.cards), the stack-group
+//- seam and, with meta.show_hours, div.visit: one column each for the
+//- address and the opening hours under their h2, left out without its data.
 extends ../layouts/layout.pug
 
 block main
@@ -22,6 +23,14 @@ block main
     .page__body
         != content
     include ../partials/cards.pug
-    if meta.show_hours && neraTheme.hours().length
-        h2= t('Opening hours')
-        include ../partials/opening-hours.pug
+    include ../partials/stack-group.pug
+    if meta.show_hours && (neraTheme.hasAddress() || neraTheme.hours().length)
+        .visit
+            if neraTheme.hasAddress()
+                .visit__col
+                    h2= t('Contact details')
+                    include ../partials/address.pug
+            if neraTheme.hours().length
+                .visit__col
+                    h2= t('Opening hours')
+                    include ../partials/opening-hours.pug

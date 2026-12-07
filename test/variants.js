@@ -32,6 +32,18 @@ export const EXTRA_CSS = [
     'css/relative.css',
 ]
 
+// The address fields of `business` in config/app.yaml (§S3.1).
+const ADDRESS_FIELDS = ['street', 'postal_code', 'city', 'country', 'phone', 'email']
+
+// config/app.yaml without the `business` keys named, written back as JSON
+// (which is YAML).
+const withoutBusiness = (site, keys) => {
+    const file = path.join(site, 'config', 'app.yaml')
+    const app = loadYaml(file)
+    for (const key of keys) delete app.business[key]
+    fs.writeFileSync(file, `${JSON.stringify(app, null, 4)}\n`)
+}
+
 export const VARIANTS = {
     // The fixture as committed.
     default: null,
@@ -59,6 +71,16 @@ export const VARIANTS = {
             'theme/views/partials': null,
         })
     },
+    // No address and no contact details in `business`: the English home
+    // page's div.visit holds the opening hours only. The German home page
+    // loses `show_hours` and with it div.visit.
+    noaddress: (site) => {
+        withoutBusiness(site, ADDRESS_FIELDS)
+        const home = path.join(site, 'pages', 'de', 'index.md')
+        fs.writeFileSync(home, fs.readFileSync(home, 'utf-8').replace(/^show_hours: true\n/m, ''))
+    },
+    // No opening hours in `business`: div.visit holds the address only.
+    nohours: (site) => withoutBusiness(site, ['hours', 'hours_note']),
     // Subdirectory deploy.
     sub: (site) => appendYaml(site, 'app.yaml', `base_path: ${BASE_PATH}`),
     // No `lang` in config/app.yaml and none in the English pages: their

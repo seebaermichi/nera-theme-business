@@ -24,8 +24,8 @@ export const BUSINESS_PARTIALS = [
     'partials/facts.pug',
 ]
 
-// §S3.2
-export const BUSINESS_SEAMS = ['partials/hero-media.pug', 'partials/card-media.pug', 'partials/contact-form.pug']
+// §S3.2, §S19.3
+export const BUSINESS_SEAMS = ['partials/hero-media.pug', 'partials/card-media.pug', 'partials/contact-form.pug', 'partials/stack-group.pug']
 
 export const SEAMS = [
     'partials/head-extra.pug',
@@ -117,6 +117,15 @@ export const BUSINESS_CLASSES = [
     'facts__item',
     'facts__label',
     'facts__value',
+    // §S19.4
+    'visit',
+    'visit__col',
+    // §S19.3: written in the stack-group seam's comment, the fill a site
+    // copies; the theme renders none of them
+    'stack-group',
+    'stack-group__item',
+    'stack-group__body',
+    'stack-group__title',
     'site-footer__cols',
     'site-footer__col',
     'site-footer__heading',
@@ -171,7 +180,7 @@ export const PLUGIN_CLASSES = {
 
 // The plugin data a view must never read (it reaches a page through a seam
 // the site fills).
-export const PLUGIN_DATA = ['contactForm', 'images', 'socialMediaLinks', 'nav']
+export const PLUGIN_DATA = ['contactForm', 'images', 'socialMediaLinks', 'nav', 'stackGroups', 'stackGroupsByLang']
 
 // The peers, in the order of PLUGIN_CLASSES.
 export const PLUGINS = Object.keys(PLUGIN_CLASSES)
