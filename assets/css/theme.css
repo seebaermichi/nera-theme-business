@@ -565,11 +565,20 @@ a.lang-switch__link:hover {
 
 /* --- Cards --------------------------------------------------------------- */
 
+/* as wide as its text, so the rule under it is too */
 .cards__title {
     width: fit-content;
     margin-top: 0;
     padding-bottom: calc(var(--theme-size-space, 1.5rem) * 0.5);
     border-bottom: 3px solid var(--theme-color-accent, #a1400f);
+}
+
+/* in main: starting at the left edge of the content column (the inner edge
+   of .site-main > *) instead of centring in it, never wider than it */
+.site-main > .cards__title {
+    max-width: calc(min(100%, var(--theme-size-width, 72rem)) - 2 * var(--theme-size-space, 1.5rem));
+    margin-inline: calc(max(0px, (100% - var(--theme-size-width, 72rem)) / 2) + var(--theme-size-space, 1.5rem)) auto;
+    padding-inline: 0;
 }
 
 .cards {

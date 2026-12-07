@@ -17,6 +17,10 @@ Three additions the business themes Werkbank, Sprechzeit and Tresen share, so a 
 
 -   On the home page, the opening hours now sit inside `div.visit` > `div.visit__col` under their `h2` instead of directly in `main`, and the address joins them. The hours partial and its classes are unchanged, so this is a minor release; but a selector that relied on the old position, such as `.site-main > h2 + .opening-hours`, no longer matches on the home page. Use `.visit .opening-hours` there. The default page keeps the hours directly in `main`.
 
+### Fixed
+
+-   `h2.cards__title` (with `cards_title`, on home and default pages) starts at the left edge of the content column, in line with the cards and the page body, instead of centring in it; its accent rule still spans only the heading text, and a long title wraps within the column.
+
 ## [2.0.0] - 2026-12-02
 
 The theme on the conventions every Nera theme shares, and on the current majors of the plugins it styles. Its look, markup, classes, tokens and `config/theme.yaml` keys are unchanged.

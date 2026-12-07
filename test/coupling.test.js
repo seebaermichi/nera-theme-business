@@ -61,3 +61,30 @@ describe('Motion', () => {
         expect(Number(/outline-offset:\s*(-?[\d.]+)px/.exec(ring[1])?.[1])).toBeLessThanOrEqual(-3)
     })
 })
+
+describe('Cards title', () => {
+    // .site-main > * centres every block of main in the content column; a
+    // fit-content heading among them would centre too. The cards title starts
+    // at the column's inner left edge instead and stays within the column.
+    const rule = /\n\.cards__title\s*\{([^}]*)\}/.exec(css)?.[1] ?? ''
+    const inMain = /\n\.site-main > \.cards__title\s*\{([^}]*)\}/.exec(css)?.[1] ?? ''
+    const column = /\n\.site-main > \*\s*\{([^}]*)\}/.exec(css)?.[1] ?? ''
+    const WIDTH = 'var(--theme-size-width, 72rem)'
+    const SPACE = 'var(--theme-size-space, 1.5rem)'
+
+    it('is as wide as its text, so its rule under it is too', () => {
+        expect(rule).toMatch(/width:\s*fit-content;/)
+        expect(rule).toMatch(/border-bottom:\s*3px solid/)
+    })
+
+    it('starts at the left edge of the content column, not centred', () => {
+        expect(column).toContain(`max-width: ${WIDTH};`)
+        expect(column).toContain(`padding-inline: ${SPACE};`)
+        expect(inMain).toMatch(/padding-inline:\s*0;/)
+        expect(inMain).toContain(`margin-inline: calc(max(0px, (100% - ${WIDTH}) / 2) + ${SPACE}) auto;`)
+    })
+
+    it('is never wider than the content column', () => {
+        expect(inMain).toContain(`max-width: calc(min(100%, ${WIDTH}) - 2 * ${SPACE});`)
+    })
+})
