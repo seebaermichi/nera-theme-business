@@ -15,6 +15,18 @@ hero:
     cta_secondary:
         label: Our bakehouse
         href: /projects/bakehouse.html
+facts:
+    - label: Baking since
+      value: 2014
+    - label: Starter
+      value: Rye, 12 years old
+    - label: Sold out by
+    - label: Flour from
+      value: Brandenburg
+    - label: Proving time
+      value: 36 hours
+    - label: Seats
+      value: '8'
 cards_title: What we do
 cards:
     - title: Breads

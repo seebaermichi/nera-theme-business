@@ -295,6 +295,36 @@ describe('Page types (§S3.1)', () => {
     })
 })
 
+describe('Facts (§S19.2)', () => {
+    const facts = [{ label: 'Since', value: 1990 }, { label: 'Ovens', value: '3' }]
+    const dl = '<dl class="facts"><div class="facts__item"><dt class="facts__label">Since</dt><dd class="facts__value">1990</dd></div>' +
+        '<div class="facts__item"><dt class="facts__label">Ovens</dt><dd class="facts__value">3</dd></div></dl>'
+
+    it('renders after the hero on home and after the page header on default and gallery pages', () => {
+        expect(mainOf(renderPage('home', { meta: { title: 'Home', facts } }))).toContain(`</section>${dl}<div class="page__body">`)
+        expect(mainOf(renderPage('default', { meta: { title: 'About', facts } }))).toContain(`</header>${dl}<div class="page__body">`)
+        expect(mainOf(renderPage('gallery', { meta: { title: 'Project', facts } }))).toContain(`</header>${dl}<div class="page__body gallery">`)
+        for (const type of ['contact', 'list']) {
+            expect(mainOf(renderPage(type, { meta: { title: 'T', dirname: '/', facts } })), type).not.toContain('facts')
+        }
+    })
+
+    it('keeps the first four complete pairs, trimmed; an incomplete entry takes no place', () => {
+        const list = [null, 'x', { label: 'A', value: '1' }, { label: 'B' }, { label: ' ', value: '2' }, { label: 'C', value: 0 },
+            { label: 'D', value: ' 4 ' }, { label: 'E', value: '5' }, { label: 'F', value: '6' }]
+        const html = mainOf(renderPage('default', { meta: { title: 'About', facts: list } }))
+        const pair = /<dt class="facts__label">([^<]*)<\/dt><dd class="facts__value">([^<]*)<\/dd>/g
+        expect([...html.matchAll(pair)].map((m) => `${m[1]}=${m[2]}`)).toEqual(['A=1', 'C=0', 'D=4', 'E=5'])
+    })
+
+    it('renders nothing for an empty list, a list with nothing left, no list or no array', () => {
+        for (const value of [[], [{ label: 'A' }, { value: '1' }], undefined, 'Since 1990', { label: 'A', value: '1' }]) {
+            const html = mainOf(renderPage('default', { meta: { title: 'About', facts: value } }))
+            expect(html, JSON.stringify(value)).toBe('<header class="page__header"><h1 class="page__title">About</h1></header><div class="page__body"><p>Body</p></div>')
+        }
+    })
+})
+
 describe('Child pages (§S3.1b)', () => {
     const listMeta = { title: 'Projects', href: '/projects/index.html', dirname: '/projects', filename: 'index.html' }
     const pagesData = [

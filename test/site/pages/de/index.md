@@ -15,6 +15,18 @@ hero:
     cta_secondary:
         label: Unsere Backstube
         href: /de/projekte/backstube.html
+facts:
+    - label: Wir backen seit
+      value: 2014
+    - label: Sauerteig
+      value: Roggen, 12 Jahre alt
+    - label: Ausverkauft ab
+    - label: Mehl aus
+      value: Brandenburg
+    - label: Teigruhe
+      value: 36 Stunden
+    - label: Sitzplätze
+      value: '8'
 cards_title: Was wir machen
 cards:
     - title: Brote

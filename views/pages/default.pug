@@ -1,10 +1,11 @@
-//- About, services, legal pages, any standard page: header, body,
-//- cards (meta.cards), opening hours (meta.show_hours) under their h2, which
-//- is left out with the hours.
+//- About, services, legal pages, any standard page: header, facts
+//- (meta.facts), body, cards (meta.cards), opening hours (meta.show_hours)
+//- under their h2, which is left out with the hours.
 extends ../layouts/layout.pug
 
 block main
     include ../partials/page-header.pug
+    include ../partials/facts.pug
     .page__body
         != content
     include ../partials/cards.pug

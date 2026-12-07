@@ -6,6 +6,11 @@ title: The bakehouse
 lead: A morning in the back room, from mixing to the first loaves.
 description: Photos from the bakehouse at dawn.
 order: 1
+facts:
+    - label: Ovens
+    - value: 3 am
+    - label: ''
+      value: Rye
 image: /images/g4-crumb.jpg
 image_alt: The open crumb of a sourdough loaf
 ---

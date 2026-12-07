@@ -21,6 +21,7 @@ export const BUSINESS_PARTIALS = [
     'partials/cards.pug',
     'partials/address.pug',
     'partials/opening-hours.pug',
+    'partials/facts.pug',
 ]
 
 // §S3.2
@@ -112,6 +113,10 @@ export const BUSINESS_CLASSES = [
     'address',
     'address__line',
     'address__link',
+    'facts',
+    'facts__item',
+    'facts__label',
+    'facts__value',
     'site-footer__cols',
     'site-footer__col',
     'site-footer__heading',

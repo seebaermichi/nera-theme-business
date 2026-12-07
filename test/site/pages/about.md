@@ -5,6 +5,11 @@ slug: about
 title: About us
 lead: One oven, one rye starter and a lot of patience.
 description: How Brot & Zeit started and who bakes your bread.
+facts:
+    - label: Bakers
+      value: '6'
+    - label: Mills
+      value: Two, in Brandenburg
 ---
 
 ## How it started

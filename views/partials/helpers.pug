@@ -176,6 +176,14 @@
                 .filter((card) => card && text(card.title))
                 .map((card) => ({ title: text(card.title), text: text(card.text), href: text(card.href) }))
 
+        // `meta.facts`: the first four entries with both a label and a value;
+        // an incomplete entry does not take one of the four places.
+        const facts = () =>
+            (Array.isArray(meta.facts) ? meta.facts : [])
+                .filter((fact) => fact && text(fact.label) && text(fact.value))
+                .slice(0, 4)
+                .map((fact) => ({ label: text(fact.label), value: text(fact.value) }))
+
         // A site path as core writes `meta.dirname`: one leading `/`, no
         // trailing one (the root is `/`).
         const dirPath = (value) => '/' + String(value).replace(/^\/+|\/+$/g, '')
@@ -204,6 +212,6 @@
         return {
             toDate, homePage, tokenRule, extraCss, footerLinks, languageLinks,
             businessName, addressLines, phone, email, hasAddress, phoneHref, hours, hoursNote, showFooterHours,
-            heroActions, cards, childPages,
+            heroActions, cards, facts, childPages,
         }
     })()

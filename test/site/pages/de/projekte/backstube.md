@@ -6,6 +6,11 @@ title: Die Backstube
 lead: Ein Morgen im Hinterzimmer, vom Mischen bis zu den ersten Broten.
 description: Fotos aus der Backstube im Morgengrauen.
 order: 1
+facts:
+    - label: Öfen
+    - value: 3 Uhr
+    - label: ''
+      value: Roggen
 image: /images/g4-crumb.jpg
 image_alt: Die offene Krume eines Sauerteigbrots
 ---

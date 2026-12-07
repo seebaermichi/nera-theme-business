@@ -5,6 +5,11 @@ slug: about
 title: Über uns
 lead: Ein Ofen, ein Roggensauer und viel Geduld.
 description: Wie Brot & Zeit angefangen hat und wer Ihr Brot backt.
+facts:
+    - label: Bäckerinnen und Bäcker
+      value: '6'
+    - label: Mühlen
+      value: Zwei, in Brandenburg
 ---
 
 ## Wie alles begann
