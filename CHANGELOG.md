@@ -2,6 +2,42 @@
 
 All notable changes to `@nera-static/theme-business` are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and the theme follows [semantic versioning](https://semver.org/) over its contract (see the README).
 
+## [3.0.0] - 2026-12-07
+
+The default look is "Plain" and replaces "Crust". Only the stylesheet and the token defaults change: views, seams, public classes, token names, `config/theme.yaml` keys and `t()` keys are the same as in 2.1.0, so nothing in the contract breaks. A changed token default alone is a minor release; this one changes the whole look a site gets without setting a token, so it is a major (see Migration).
+
+### Changed
+
+-   The default look is "Plain", the counterpart of theme-blog's: black on white, one system sans-serif for text and headings, no colour, hairlines instead of bands and boxes. The header has no top rule, its active item is underlined in black. The home hero is no dark band: headline, lead and buttons stand on the page beside the picture, a hairline closes it. Facts, cards and the stack group sit under a black hairline instead of in a filled panel (child-page cards with a picture have none); `h2.cards__title` has no rule under it. The footer is white under a hairline instead of a dark band. Buttons are black, the second one outlined; links are underlined; fields have a grey border. The `:focus-visible` outline is the `focus` colour everywhere, since there is no dark band to invert it on.
+-   Token defaults: `color.bg` `#fff` (was `#fbf2e3`), `color.surface` `#f5f5f4` (was `#f1e0c3`), `color.text` `#141414` (was `#3b2314`), `color.muted` `#676767` (was `#6e4b2e`), `color.accent` `#000` (was `#a1400f`), `color.border` `#e4e4e2` (was `#dcc6a3`), `color.focus` `#141414` (was `#1c5f74`), `font.heading` the system sans-serif stack of `font.body` (was `'Fraunces', 'Iowan Old Style', …, Georgia, serif`), `size.width` `64rem` (was `72rem`), `size.radius` `0.375rem` (was `0.5rem`). `color.accent_text`, `font.body`, `font.mono`, `size.base`, `size.measure` and `size.space` are unchanged. Every default pair reaches at least 5.1:1 (`text` on `bg` 18.4, `muted` on `surface` 5.2; the README lists all eight).
+
+### Fixed
+
+-   The home hero with a picture, from a 48em wide window: the four children of `div.hero__inner` are placed, the headline, the lead and the buttons in the first column and the picture across their rows in the second. In 2.1.0 the lead landed beside the headline and the picture beside the buttons.
+
+### Migration from v2.x
+
+A site that sets its own colours and fonts in `config/theme.yaml` keeps them; it gets Plain's hairlines and layout, and the new `size.width` and `size.radius` unless it sets those too.
+
+To keep Crust's colours and its serif headings, set Crust's token defaults of 2.1.0 in your site's `config/theme.yaml`:
+
+```yaml
+tokens:
+    color:
+        bg: '#fbf2e3'
+        surface: '#f1e0c3'
+        text: '#3b2314'
+        muted: '#6e4b2e'
+        accent: '#a1400f'
+        accent_text: '#fff'
+        border: '#dcc6a3'
+        focus: '#1c5f74'
+    font:
+        heading: "'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif"
+```
+
+That brings back the palette and the fonts, not Crust's layout: the hero and the footer stay light, facts, cards and the stack group keep Plain's hairlines, and there is no rust top rule. Crust's full look, with its dark bands and boxes, stays on 2.x: pin `"@nera-static/theme-business": "^2.1.0"` in your `package.json`.
+
 ## [2.1.0] - 2026-12-07
 
 Three additions the business themes Werkbank, Sprechzeit and Tresen share, so a site moves between all four by changing `theme:` alone. No new `t()` key and no new token.

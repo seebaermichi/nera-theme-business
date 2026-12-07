@@ -7,7 +7,7 @@ A theme for the [Nera](https://github.com/seebaermichi/nera) static site generat
 
 📖 **Documentation:** [nera.js.org](https://nera.js.org)
 
-- **"Crust"**: a cream page under a rust top rule, a system sans-serif for running text, a serif for headings, the home hero and the footer as dark bands, cards in an auto-fill grid with a hairline border.
+- **"Plain"**: black on white, one system sans-serif for text and headings, no colour; hairlines instead of bands and boxes. The home hero stands on the page beside its picture, facts, cards and the stack group sit under a black hairline, the footer is white under a hairline, buttons are black and links underlined.
 - **No JavaScript** and **no third-party request**: no script, no web font, no CDN. Every URL the theme emits or its CSS loads is a root-absolute path on your own site, and it works under a `base_path`.
 - **Accessible by default**: skip link, one `<main id="main">`, one `<h1>` per page, labelled navigation, visible focus, a language switch with `hreflang` and `lang`, contrast of at least 4.5:1 for every default colour pair, no motion for visitors who asked for less.
 - **Plugins are optional**: plugin output reaches a page only through *seams* you fill; without a plugin the seam renders nothing.
@@ -189,7 +189,7 @@ if app.stackGroups && app.stackGroups.home && app.stackGroups.home.length
                     p.stack-group__title= stack.meta.title
 ```
 
-The stack group is whatever your site makes of it: customer voices, principles, the week's specials. The classes `stack-group`, `stack-group__item`, `stack-group__body` and `stack-group__title` are the theme's, styled as a grid of cards with the title at the foot; the title is a `p`, not a heading, so the page's heading order does not depend on the group. A multilingual site reads `app.stackGroupsByLang.home[pageLang({ meta })]` instead of `app.stackGroups.home`.
+The stack group is whatever your site makes of it: customer voices, principles, the week's specials. The classes `stack-group`, `stack-group__item`, `stack-group__body` and `stack-group__title` are the theme's, styled as a grid of items, each under a black hairline, with the title at the foot; the title is a `p`, not a heading, so the page's heading order does not depend on the group. A multilingual site reads `app.stackGroupsByLang.home[pageLang({ meta })]` instead of `app.stackGroups.home`.
 
 **One-page sections.** `@nera-static/plugin-one-page` appends each source page to its target's body as a bare `<section>`; the theme sets every `section` directly in `div.page__body` off with a hairline and needs no class from it, so leave `content_wrapper_attributes` unset.
 
@@ -201,23 +201,23 @@ The theme's `config/theme.yaml` holds every key with a default. Your site's `con
 label: Business
 tokens:
     color:
-        bg: '#fbf2e3'          # page background; the text of the hero and the footer
-        surface: '#f1e0c3'     # cards, code blocks, the contact form's status line
-        text: '#3b2314'        # body text; the background of the hero and the footer
-        muted: '#6e4b2e'       # leads, captions, card text
-        accent: '#a1400f'      # links, buttons, active navigation, the top rule
-        accent_text: '#ffffff' # text on accent (buttons, the skip link)
-        border: '#dcc6a3'      # hairlines, card and field borders
-        focus: '#1c5f74'       # the :focus-visible outline
+        bg: '#fff'             # page background
+        surface: '#f5f5f4'     # behind hero and card pictures; code blocks, the contact form's status line
+        text: '#141414'        # body text; the hairline above facts, cards and the stack group
+        muted: '#676767'       # leads, captions, card text, field borders
+        accent: '#000'         # links, buttons, the skip link
+        accent_text: '#fff'    # text on accent (buttons, the skip link)
+        border: '#e4e4e2'      # hairlines: under the header, the hero and the page header, above the footer, in tables
+        focus: '#141414'       # the :focus-visible outline
     font:
         body: "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Helvetica, Arial, sans-serif"
-        heading: "'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif"
+        heading: "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Helvetica, Arial, sans-serif"
         mono: "ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace"
     size:
         base: '1.0625rem'      # root font size
         measure: '38rem'       # width of running text
-        width: '72rem'         # width of header, grids and footer
-        radius: '0.5rem'       # corners of cards, buttons, fields
+        width: '64rem'         # width of header, grids and footer
+        radius: '0.375rem'     # corners of pictures, buttons, fields
         space: '1.5rem'        # vertical rhythm
 extra_css: []
 footer_links: []
@@ -244,7 +244,7 @@ footer_links:
       href: { en: /privacy.html, de: /de/datenschutz.html }
 ```
 
-**Fonts.** The theme ships no font files. `Fraunces` is only the first name of the heading stack: a visitor who has it installed sees it, everyone else the system serif behind it. To use it (or any web font) for everyone, self-host it: the files in `theme/assets/fonts/`, an `@font-face` in your `custom.css`, the family in `tokens.font.*`. Never a font CDN.
+**Fonts.** The theme ships no font files: text and headings use the visitor's system sans-serif. To use a web font, self-host it: the files in `theme/assets/fonts/`, an `@font-face` in your `custom.css`, the family in `tokens.font.*`. Never a font CDN.
 
 **Another look.** The tokens carry the whole palette, so a different look is a `tokens:` block in your `config/theme.yaml`. The design's plum variant "Fig", with a serif body, a sans-serif for headings and square corners (every contrast pair at least 5.5:1):
 
@@ -257,7 +257,7 @@ tokens:
     size: { measure: '36rem', width: '68rem', radius: '0' }
 ```
 
-Keep the contrast pairs listed under [Accessibility](#accessibility-and-privacy) at 4.5:1 when you change colours; the hero and the footer also put `bg` on `text`.
+Keep the contrast pairs listed under [Accessibility](#accessibility-and-privacy) at 4.5:1 when you change colours.
 
 ## Translations
 
@@ -377,8 +377,8 @@ The theme guarantees its own markup. Your content and the plugin output are your
 ## Accessibility and privacy
 
 - Skip link first, one `<main id="main">`, one `<h1>`, no skipped heading level, every theme `<nav>` labelled, `<html lang>` always set, a zoomable viewport, no `target="_blank"`.
-- `:focus-visible` gets a 3px outline in the `focus` colour (in the `bg` colour on the dark hero and footer). No animation, no smooth scrolling; the few transitions run only for visitors without a reduced-motion preference.
-- The eight default colour pairs reach at least 4.5:1: `text` on `bg` 13.2 and on `surface` 11.3, `muted` 7.0 and 6.0, `accent` 5.8 and 5.0, `accent_text` on `accent` 6.5, `focus` on `bg` 6.4.
+- `:focus-visible` gets a 3px outline in the `focus` colour. No animation, no smooth scrolling; the few transitions run only for visitors without a reduced-motion preference.
+- The eight default colour pairs reach at least 4.5:1: `text` on `bg` 18.4 and on `surface` 16.9, `muted` 5.7 and 5.2, `accent` 21 and 19.3, `accent_text` on `accent` 21, `focus` on `bg` 18.4.
 - No JavaScript, no cookies or device storage, no request to another host. Narrow screens are handled by CSS alone: the header navigation wraps, the grids and the footer columns stack.
 
 ## Versioning
