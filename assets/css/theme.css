@@ -389,6 +389,58 @@ a.lang-switch__link:hover {
     color: var(--theme-color-muted, #6e4b2e);
 }
 
+/* plugin-one-page appends each source as a bare section (§S19.5); Markdown
+   writes no section, so only those are reached. A hairline sets them off. */
+.page__body > section {
+    margin-block: calc(var(--theme-size-space, 1.5rem) * 2);
+    padding-top: calc(var(--theme-size-space, 1.5rem) * 1.5);
+    border-top: 1px solid var(--theme-color-border, #dcc6a3);
+}
+
+.page__body > section:last-child {
+    margin-bottom: 0;
+}
+
+/* the section opens with its empty anchor; the heading after it sits flush */
+.page__body > section > :first-child,
+.page__body > section > a:empty:first-child + * {
+    margin-top: 0;
+}
+
+.page__body > section > :last-child {
+    margin-bottom: 0;
+}
+
+/* --- Facts: up to four key figures under the hero or page header -------- */
+
+.facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+    gap: var(--theme-size-space, 1.5rem);
+    margin-bottom: calc(var(--theme-size-space, 1.5rem) * 2);
+}
+
+.facts__item {
+    padding-top: calc(var(--theme-size-space, 1.5rem) * 0.5);
+    border-top: 3px solid var(--theme-color-accent, #a1400f);
+}
+
+.facts__label {
+    color: var(--theme-color-muted, #6e4b2e);
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.facts__value {
+    margin: 0.2rem 0 0;
+    font-family: var(--theme-font-heading, 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif);
+    font-size: 1.45rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
 /* --- Hero: a dark band in the text colour -------------------------------- */
 
 .hero {
@@ -596,6 +648,49 @@ a.lang-switch__link:hover {
     content: ' \2192';
     content: ' \2192' / '';
     color: var(--theme-color-accent, #a1400f);
+}
+
+/* --- Stack group: what a site fills the stack-group seam with ------------ */
+
+.stack-group {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: var(--theme-size-space, 1.5rem);
+    margin-bottom: calc(var(--theme-size-space, 1.5rem) * 2);
+}
+
+.stack-group__item {
+    display: flex;
+    flex-direction: column;
+    padding: var(--theme-size-space, 1.5rem);
+    background: var(--theme-color-surface, #f1e0c3);
+    border: 1px solid var(--theme-color-border, #dcc6a3);
+    border-top: 3px solid var(--theme-color-accent, #a1400f);
+    border-radius: var(--theme-size-radius, 0.5rem);
+}
+
+.stack-group__body {
+    font-family: var(--theme-font-heading, 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif);
+    font-size: 1.25rem;
+    line-height: 1.45;
+}
+
+.stack-group__body > :last-child,
+.stack-group__body blockquote > :last-child {
+    margin-bottom: 0;
+}
+
+.stack-group__body blockquote {
+    margin: 0;
+}
+
+/* the title (who said it, what it is) sits at the foot of the item */
+.stack-group__title {
+    margin: auto 0 0;
+    padding-top: var(--theme-size-space, 1.5rem);
+    color: var(--theme-color-muted, #6e4b2e);
+    font-size: 0.875rem;
+    font-weight: 600;
 }
 
 /* --- Contact page -------------------------------------------------------- */
@@ -815,8 +910,8 @@ a.lang-switch__link:hover {
     margin-bottom: var(--theme-size-space, 1.5rem);
 }
 
-/* the rows, not the list, are held narrow: as a direct child of main the
-   list keeps the column's width and alignment */
+/* the rows, not the list, are held narrow: as a direct child of main (the
+   default page) or in a .visit__col the list keeps its column's width */
 .opening-hours__row {
     max-width: 24rem;
     display: flex;
@@ -853,6 +948,24 @@ a.lang-switch__link:hover {
 
 .address__line {
     display: block;
+}
+
+/* the home page's visit block: address and hours side by side under a
+   hairline, one column below ~38rem */
+.visit {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: calc(var(--theme-size-space, 1.5rem) * 1.5) calc(var(--theme-size-space, 1.5rem) * 3);
+    padding-top: calc(var(--theme-size-space, 1.5rem) * 1.5);
+    border-top: 1px solid var(--theme-color-border, #dcc6a3);
+}
+
+.visit__col > h2 {
+    margin-top: 0;
+}
+
+.visit__col > :last-child {
+    margin-bottom: 0;
 }
 
 /* --- Footer: a dark band, three columns, then the legal row -------------- */

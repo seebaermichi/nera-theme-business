@@ -32,17 +32,29 @@ Set a page's `layout` to one of these:
 
 | `layout:` | for | renders |
 |---|---|---|
-| `pages/home.pug` | the front page | the hero (title, text, up to two buttons, the `hero-media` seam), body, cards, opening hours under an `Opening hours` heading (with `show_hours: true`) |
-| `pages/default.pug` | about, services, legal pages, anything else | page header, body, cards, opening hours under an `Opening hours` heading (with `show_hours: true`) |
+| `pages/home.pug` | the front page | the hero (title, text, up to two buttons, the `hero-media` seam), facts, body, cards, the `stack-group` seam, and with `show_hours: true` a visit block: the address under `Contact details` and the opening hours under `Opening hours`, side by side |
+| `pages/default.pug` | about, services, legal pages, anything else | page header, facts, body, cards, opening hours under an `Opening hours` heading (with `show_hours: true`) |
 | `pages/contact.pug` | the contact page | page header, body, the `contact-form` seam next to an aside with the address and the opening hours |
 | `pages/list.pug` | a section index: projects, a team, an offer list | page header, body, one card per child page |
-| `pages/gallery.pug` | one portfolio project, a photo page | page header, the body laid out as an image grid |
+| `pages/gallery.pug` | one portfolio project, a photo page | page header, facts, the body laid out as an image grid |
 
 The page header (or the home's hero title) is the page's only `<h1>`, so **start a page's Markdown at `##`**: a `#` heading would be a second `<h1>`.
 
 **Hero.** `hero.title` (else `title`) is the `<h1>`, `hero.text` the line under it. `hero.cta` is a solid button, `hero.cta_secondary` an outlined one; each needs both `label` and `href`, or it is left out.
 
 **Cards.** `cards` is a list of `{ title, text, href }`, `href` optional (with it, the title is a link). With `cards_title` set, the list gets that `<h2>` and the card titles become `<h3>`. A services page is a default page with cards.
+
+**Facts.** `facts` is a list of up to four `{ label, value }` pairs, key figures such as "Baking since: 2014", shown as `dl.facts` under the hero (home) or the page header (default, gallery). An entry without both `label` and `value` is left out, a fifth is ignored, and without a complete entry there is no list. You write the labels in the page's language, so there is no translation key.
+
+```yaml
+facts:
+    - label: Baking since
+      value: '2014'
+    - label: Proving time
+      value: 36 hours
+```
+
+**Visit block.** With `show_hours: true` the home page ends in `div.visit`: one `div.visit__col` with the address under `Contact details`, one with the opening hours under `Opening hours`, side by side on wide screens and stacked on narrow ones. A column without its data (no address, no hours) is left out, and without either there is no block. The default page keeps the hours alone under their `Opening hours` heading.
 
 **Child pages** (`pages/list.pug`): every page with a `layout` in the list page's language whose folder is `list_dir` (default: the list page's own folder), the list page itself left out. Sorted by `order` (numbers first, ascending), then `title`, then URL. Each card shows the `card-media` seam, the page's `title` as a link and its `description`.
 
@@ -75,6 +87,7 @@ Frontmatter the views read:
 | `slug` | string | the language switch: translations of one page share a `slug` |
 | `hero` | `{ title, text, cta: { label, href }, cta_secondary: { label, href } }` | home |
 | `cards`, `cards_title` | list of `{ title, text, href }`, string | home, default |
+| `facts` | list of up to four `{ label, value }` | home, default, gallery |
 | `show_hours` | boolean | home, default |
 | `list_dir` | site path, e.g. `/projects` | list |
 | `order` | number | the child pages of a list |
@@ -123,6 +136,7 @@ Plugin templates are not found automatically: publish each plugin's templates in
 | `partials/hero-media.pug` | `div.hero__media` of the home hero (hidden while empty) | `meta` | plugin-images |
 | `partials/card-media.pug` | `div.card__media` of a child-page card | `item` (the child page) | plugin-images |
 | `partials/contact-form.pug` | `div.contact__form` of the contact page | `app`, `meta` | plugin-contact-form |
+| `partials/stack-group.pug` | the home page, after the cards | `app`, `meta` | plugin-stacks |
 
 The overrides the business starter uses, ready to copy:
 
@@ -163,6 +177,21 @@ include /vendor/plugin-images/picture
 ```
 
 A page's image is its `image` frontmatter key (`frontmatter_keys: [image]` in `config/images.yaml`), its text alternative `image_alt`; `hero` holds only the hero's texts. With the hero image rendered eagerly through the seam, set `eager_first: false` in `config/images.yaml`, so it does not compete with the first Markdown image.
+
+```pug
+//- theme/views/partials/stack-group.pug — plugin-stacks, the stack group `home`
+if app.stackGroups && app.stackGroups.home && app.stackGroups.home.length
+    .stack-group
+        each stack in app.stackGroups.home
+            article.stack-group__item
+                .stack-group__body!= stack.content
+                if stack.meta.title
+                    p.stack-group__title= stack.meta.title
+```
+
+The stack group is whatever your site makes of it: customer voices, principles, the week's specials. The classes `stack-group`, `stack-group__item`, `stack-group__body` and `stack-group__title` are the theme's, styled as a grid of cards with the title at the foot; the title is a `p`, not a heading, so the page's heading order does not depend on the group. A multilingual site reads `app.stackGroupsByLang.home[pageLang({ meta })]` instead of `app.stackGroups.home`.
+
+**One-page sections.** `@nera-static/plugin-one-page` appends each source page to its target's body as a bare `<section>`; the theme sets every `section` directly in `div.page__body` off with a hairline and needs no class from it, so leave `content_wrapper_attributes` unset.
 
 ## Configuration: `config/theme.yaml`
 
@@ -307,7 +336,7 @@ block main
     include ../partials/cards.pug
 ```
 
-The views and partials, all part of the contract: `layouts/layout.pug`; `partials/head.pug`, `tokens.pug`, `helpers.pug`, `header.pug`, `lang-switch.pug`, `footer.pug`, `scripts.pug`, `page-header.pug` (the page's `<h1>` and lead), `cards.pug` (the `cards` of the page), `opening-hours.pug` and `address.pug` (from `app.business`); the seams above; `pages/home.pug`, `default.pug`, `contact.pug`, `list.pug`, `gallery.pug`.
+The views and partials, all part of the contract: `layouts/layout.pug`; `partials/head.pug`, `tokens.pug`, `helpers.pug`, `header.pug`, `lang-switch.pug`, `footer.pug`, `scripts.pug`, `page-header.pug` (the page's `<h1>` and lead), `cards.pug` (the `cards` of the page), `opening-hours.pug` and `address.pug` (from `app.business`), `facts.pug` (the `facts` of the page); the seams above; `pages/home.pug`, `default.pug`, `contact.pug`, `list.pug`, `gallery.pug`.
 
 `partials/helpers.pug` defines the functions the views call: `pageLang(page)`, `sameLang(page)`, `homeHref(lang)`, `formatDate(value, lang)`, `isoDate(value)` and `hrefFor(value, lang)`. `pageLang(page)` is the page's `lang`, else the site's, else `en`, each trimmed. A layout of your own includes it first (`include ../partials/helpers.pug`). It also defines `neraTheme`, the object every Nera theme keeps its internal helpers in; it is not part of the contract.
 
@@ -319,6 +348,7 @@ The theme's public classes, safe to style in your `custom.css`:
 - hero: `hero`, `hero__inner`, `hero__title`, `hero__text`, `hero__actions`, `hero__media`, `hero__image`, `button`, `button--secondary`
 - cards: `cards`, `cards--list`, `cards__title`, `card`, `card__media`, `card__image`, `card__title`, `card__link`, `card__text`
 - contact and business facts: `contact`, `contact__form`, `contact__aside`, `opening-hours`, `opening-hours__row`, `opening-hours__days`, `opening-hours__time`, `opening-hours__note`, `address`, `address__line`, `address__link`
+- home and facts: `facts`, `facts__item`, `facts__label`, `facts__value`, `visit`, `visit__col`, and the stack group a site fills the `stack-group` seam with: `stack-group`, `stack-group__item`, `stack-group__body`, `stack-group__title`
 - gallery: `gallery`
 
 The plugin classes the theme styles, all optional peer dependencies:

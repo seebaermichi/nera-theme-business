@@ -2,6 +2,21 @@
 
 All notable changes to `@nera-static/theme-business` are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and the theme follows [semantic versioning](https://semver.org/) over its contract (see the README).
 
+## [2.1.0] - 2026-12-07
+
+Three additions the business themes Werkbank, Sprechzeit and Tresen share, so a site moves between all four by changing `theme:` alone. No new `t()` key and no new token.
+
+### Added
+
+-   `facts` frontmatter: up to four `{ label, value }` pairs, rendered by the new partial `partials/facts.pug` as `dl.facts` → `div.facts__item` → `dt.facts__label` + `dd.facts__value` on the home page (after the hero) and on default and gallery pages (after the page header). An entry without both keys is left out, a fifth is ignored, an empty list renders nothing.
+-   The seam `partials/stack-group.pug`, after the cards of the home page; empty in the theme. Its comment shows the fill for `@nera-static/plugin-stacks`'s group `home`, with the new public classes `stack-group`, `stack-group__item`, `stack-group__body` and `stack-group__title`.
+-   `div.visit` at the bottom of the home page (with `show_hours`): a `div.visit__col` with the address under `Contact details` and one with the opening hours under `Opening hours`, each only with its data. New public classes `visit`, `visit__col`.
+-   Styles for all of the above, and for the bare `section` elements `@nera-static/plugin-one-page` appends to `div.page__body` (set off by a hairline), in Crust's existing tokens.
+
+### Changed
+
+-   On the home page, the opening hours now sit inside `div.visit` > `div.visit__col` under their `h2` instead of directly in `main`, and the address joins them. The hours partial and its classes are unchanged, so this is a minor release; but a selector that relied on the old position, such as `.site-main > h2 + .opening-hours`, no longer matches on the home page. Use `.visit .opening-hours` there. The default page keeps the hours directly in `main`.
+
 ## [2.0.0] - 2026-12-02
 
 The theme on the conventions every Nera theme shares, and on the current majors of the plugins it styles. Its look, markup, classes, tokens and `config/theme.yaml` keys are unchanged.
