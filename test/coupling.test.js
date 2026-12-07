@@ -50,41 +50,50 @@ describe('Motion', () => {
     })
 
     it('gives :focus-visible a 3px outline in the focus token', () => {
-        expect(css).toMatch(/(^|\n):focus-visible\s*\{\s*outline:\s*3px solid var\(--theme-color-focus, #1c5f74\);/)
+        expect(css).toMatch(/(^|\n):focus-visible\s*\{\s*outline:\s*3px solid var\(--theme-color-focus, #141414\);/)
     })
 
     it('draws the card focus ring inside the card, which clips its overflow', () => {
         expect(css).toMatch(/\n\.card\s*\{[^}]*overflow:\s*hidden;/)
         const ring = /\n\.card__link:focus-visible::after\s*\{([^}]*)\}/.exec(css)
         expect(ring).not.toBeNull()
-        expect(ring[1]).toMatch(/outline:\s*3px solid var\(--theme-color-focus, #1c5f74\);/)
+        expect(ring[1]).toMatch(/outline:\s*3px solid var\(--theme-color-focus, #141414\);/)
         expect(Number(/outline-offset:\s*(-?[\d.]+)px/.exec(ring[1])?.[1])).toBeLessThanOrEqual(-3)
     })
 })
 
 describe('Cards title', () => {
-    // .site-main > * centres every block of main in the content column; a
-    // fit-content heading among them would centre too. The cards title starts
-    // at the column's inner left edge instead and stays within the column.
+    // "Plain" has no rule under the cards title, so it needs no fit-content
+    // width and no placement of its own: as a block of main it starts at the
+    // left edge of the content column like every other block.
     const rule = /\n\.cards__title\s*\{([^}]*)\}/.exec(css)?.[1] ?? ''
-    const inMain = /\n\.site-main > \.cards__title\s*\{([^}]*)\}/.exec(css)?.[1] ?? ''
-    const column = /\n\.site-main > \*\s*\{([^}]*)\}/.exec(css)?.[1] ?? ''
-    const WIDTH = 'var(--theme-size-width, 72rem)'
-    const SPACE = 'var(--theme-size-space, 1.5rem)'
 
-    it('is as wide as its text, so its rule under it is too', () => {
-        expect(rule).toMatch(/width:\s*fit-content;/)
-        expect(rule).toMatch(/border-bottom:\s*3px solid/)
+    it('is a plain block, not as wide as its text', () => {
+        expect(rule).not.toMatch(/width:/)
+        expect(rule).not.toMatch(/border-bottom:/)
     })
 
-    it('starts at the left edge of the content column, not centred', () => {
-        expect(column).toContain(`max-width: ${WIDTH};`)
-        expect(column).toContain(`padding-inline: ${SPACE};`)
-        expect(inMain).toMatch(/padding-inline:\s*0;/)
-        expect(inMain).toContain(`margin-inline: calc(max(0px, (100% - ${WIDTH}) / 2) + ${SPACE}) auto;`)
+    it('has no placement of its own in main', () => {
+        expect(css).not.toMatch(/\n\.site-main > \.cards__title\s*\{/)
+    })
+})
+
+describe('Hero with a picture', () => {
+    // From 48em .hero__inner is a two-column grid when the hero-media seam is
+    // filled. Its four children must be placed: headline, lead and buttons
+    // stack in column 1, the picture spans their rows in column 2 (Crust
+    // 2.1.0 left them to auto-placement, which put the lead beside the title).
+    const WITH_MEDIA = '.hero__inner:has(> .hero__media:not(:empty))'
+    const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const rule = (selector) => new RegExp(`${escape(selector)}\\s*\\{([^}]*)\\}`).exec(css)?.[1] ?? ''
+
+    it('puts every child in column 1', () => {
+        expect(rule(`${WITH_MEDIA} > *`)).toMatch(/grid-column:\s*1;/)
     })
 
-    it('is never wider than the content column', () => {
-        expect(inMain).toContain(`max-width: calc(min(100%, ${WIDTH}) - 2 * ${SPACE});`)
+    it('lets the picture span the three text rows in column 2', () => {
+        const media = rule(`${WITH_MEDIA} > .hero__media`)
+        expect(media).toMatch(/grid-column:\s*2;/)
+        expect(media).toMatch(/grid-row:\s*1 \/ span 3;/)
     })
 })

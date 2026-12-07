@@ -1,7 +1,6 @@
 // §S7 "Contrast": the eight default pairs of §S2.7, computed from
-// config/theme.yaml, each reach 4.5:1 (WCAG 2.2 relative luminance). The
-// hero and the footer are dark bands that swap text and bg, so the pairs
-// they print text in are checked too.
+// config/theme.yaml, each reach 4.5:1 (WCAG 2.2 relative luminance).
+// "Plain" has no dark band: the hero and the footer print text on bg.
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { contrast, loadYaml } from '@nera-static/test-utils'
@@ -24,30 +23,23 @@ const PAIRS = [
     ['focus', 'bg'],
 ]
 
-// theme.css on the dark bands: bg for text, links, headings and the focus
-// outline; border for the footer's copyright line and hours note.
-const DARK_BAND_PAIRS = [
-    ['bg', 'text'],
-    ['border', 'text'],
-]
-
 describe('Contrast', () => {
-    for (const [fg, bg] of [...PAIRS, ...DARK_BAND_PAIRS]) {
+    for (const [fg, bg] of PAIRS) {
         it(`${fg} on ${bg} reaches 4.5:1`, () => {
             expect(contrast(color[fg], color[bg])).toBeGreaterThanOrEqual(4.5)
         })
     }
 
-    it('matches the ratios recorded for "Crust" in §S3.4', () => {
+    it('matches the ratios recorded for "Plain" in §S3.4', () => {
         const recorded = {
-            'text/bg': 13.17,
-            'text/surface': 11.27,
-            'muted/bg': 6.98,
-            'muted/surface': 5.98,
-            'accent/bg': 5.81,
-            'accent/surface': 4.97,
-            'accent_text/accent': 6.45,
-            'focus/bg': 6.44,
+            'text/bg': 18.42,
+            'text/surface': 16.89,
+            'muted/bg': 5.66,
+            'muted/surface': 5.18,
+            'accent/bg': 21,
+            'accent/surface': 19.25,
+            'accent_text/accent': 21,
+            'focus/bg': 18.42,
         }
         for (const [fg, bg] of PAIRS) {
             expect(contrast(color[fg], color[bg]), `${fg}/${bg}`).toBeCloseTo(recorded[`${fg}/${bg}`], 1)

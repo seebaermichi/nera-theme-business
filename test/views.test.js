@@ -70,7 +70,7 @@ describe('Shell (§S2.2–§S2.5, §S2.8)', () => {
 
     it('emits every default token as a --theme-* custom property', () => {
         const html = renderShell()
-        expect(html).toContain('--theme-color-accent:#a1400f;')
+        expect(html).toContain('--theme-color-accent:#000;')
         expect(html).toContain('--theme-color-accent-text:#fff;')
         expect(html).toContain('--theme-size-measure:38rem;')
         const rule = html.match(/<style>:root\{([^}]*)\}<\/style>/)[1]
