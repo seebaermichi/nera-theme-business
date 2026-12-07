@@ -38,7 +38,8 @@ describe('Validates clean', () => {
         expect(ids).toEqual(expect.arrayContaining(['a11y-form-label', 'a11y-link-lang', 'a11y-target-blank', 'a11y-reduced-motion', 'privacy-storage']))
         expect(Object.keys(config.rules).sort()).toEqual([...ids].sort())
         for (const id of ids) expect(config.rules[id], id).toBe('error')
-        expect(config.ignore).toBeUndefined()
+        // the one ignore: the one-page sources, which have no layout on purpose
+        expect(config.ignore).toEqual({ 'layout-missing': ['pages/sections', 'pages/*/sections'] })
     })
 })
 

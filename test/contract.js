@@ -185,6 +185,11 @@ export const PLUGIN_DATA = ['contactForm', 'images', 'socialMediaLinks', 'nav', 
 // The peers, in the order of PLUGIN_CLASSES.
 export const PLUGINS = Object.keys(PLUGIN_CLASSES)
 
+// Plugins only the fixture uses, no peers (§S19.1): plugin-stacks fills the
+// stack-group seam, plugin-one-page merges sections into the home pages. The
+// theme styles none of their classes, so they have no PLUGIN_CLASSES entry.
+export const FIXTURE_PLUGINS = ['@nera-static/plugin-one-page', '@nera-static/plugin-stacks']
+
 // Classes plugin-navigation builds at render time, matched by the source
 // that builds them.
 export const COMPUTED = {

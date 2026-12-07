@@ -9,7 +9,7 @@ import { stripVTControlCharacters } from 'node:util'
 import { createRequire } from 'node:module'
 import { describe, expect, inject, it } from 'vitest'
 import { frontmatter, listFiles } from '@nera-static/test-utils'
-import { PLUGINS } from './contract.js'
+import { FIXTURE_PLUGINS, PLUGINS } from './contract.js'
 import { ROOT, SITE } from './variants.js'
 
 const builds = inject('builds')
@@ -49,17 +49,17 @@ describe('Builds clean', () => {
 })
 
 describe('Fixture setup (§S6)', () => {
-    it('loads every peer plugin, resolved from the repo root\'s node_modules', () => {
+    it('loads every peer plugin and the fixture-only plugins, resolved from the repo root\'s node_modules', () => {
         const site = JSON.parse(fs.readFileSync(path.join(SITE, 'package.json'), 'utf-8'))
         const root = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf-8'))
         const requireFromSite = createRequire(path.join(SITE, 'package.json'))
         const log = logOf(builds.default)
 
-        expect(Object.keys(site.dependencies).sort()).toEqual(PLUGINS)
+        expect(Object.keys(site.dependencies).sort()).toEqual([...PLUGINS, ...FIXTURE_PLUGINS].sort())
         expect(Object.keys(root.peerDependencies).sort()).toEqual(PLUGINS)
         // no install of its own (`nera dev`/`serve` in the fixture may leave node_modules/.vite)
         expect(fs.existsSync(path.join(SITE, 'node_modules', '@nera-static'))).toBe(false)
-        for (const name of PLUGINS) {
+        for (const name of [...PLUGINS, ...FIXTURE_PLUGINS]) {
             expect(site.dependencies[name], name).toBe(root.devDependencies[name])
             expect(requireFromSite.resolve(name).startsWith(path.join(ROOT, 'node_modules', name) + path.sep), name).toBe(true)
             expect(log, name).toContain(`Loaded npm plugin: ${name.replace('@nera-static/', '')}`)
@@ -79,6 +79,7 @@ describe('Fixture setup (§S6)', () => {
             'footer-extra.pug',
             'hero-media.pug',
             'nav-main.pug',
+            'stack-group.pug',
         ])
     })
 

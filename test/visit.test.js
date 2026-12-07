@@ -24,13 +24,14 @@ const HOURS_COL = /<div class="visit__col">\s*<h2>(Opening hours|Öffnungszeiten
 const BOTH_COLS = new RegExp(`^\\s*${ADDRESS_COL.source}[\\s\\S]*</address>\\s*</div>\\s*${HOURS_COL.source}`)
 
 describe('div.visit (§S19.4)', () => {
-    it('home with show_hours: the address column, then the hours column, after the cards and last in main', () => {
+    it('home with show_hours: the address column, then the hours column, after the cards and the stack group, last in main', () => {
         for (const [file, contact, hours] of [['index.html', 'Contact details', 'Opening hours'], ['de/index.html', 'Kontakt', 'Öffnungszeiten']]) {
             const main = mainOf(builds.default, file)
             const visit = visitOf(builds.default, file)
             expect(visit, file).toMatch(BOTH_COLS)
             expect(headings(visit), file).toEqual([contact, hours])
-            expect(main, file).toMatch(/<\/ul>\s*<div class="visit">[\s\S]*<\/div>\s*$/)
+            expect(main, file).toMatch(/<\/ul>\s*<div class="stack-group">/)
+            expect(main, file).toMatch(/<\/article>\s*<\/div>\s*<div class="visit">[\s\S]*<\/div>\s*$/)
         }
     })
 
@@ -69,11 +70,13 @@ describe('div.visit (§S19.4)', () => {
 })
 
 describe('stack-group seam (§S19.3)', () => {
+    // The fixture fills the seam (plugins-home.test.js); noplugins drops the
+    // fill and keeps the theme's own, empty seam.
     it('renders nothing in the theme: home goes from the cards straight to div.visit', () => {
-        for (const build of [builds.default, builds.noplugins]) {
-            const main = mainOf(build, 'index.html')
-            expect(main).not.toContain('stack-group')
-            expect(main).toMatch(/<\/ul>\s*<div class="visit">/)
+        for (const file of ['index.html', 'de/index.html']) {
+            const main = mainOf(builds.noplugins, file)
+            expect(main, file).not.toContain('stack-group')
+            expect(main, file).toMatch(/<\/ul>\s*<div class="visit">/)
         }
     })
 })

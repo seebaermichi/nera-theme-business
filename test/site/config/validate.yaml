@@ -31,3 +31,10 @@ legal:
     privacy:
         en: /privacy.html
         de: /de/datenschutz.html
+# The one-page sources (plugin-one-page) have no layout on purpose: they are
+# merged into the home pages, not rendered on their own. Stack pages
+# (`type: stack`) need no entry.
+ignore:
+    layout-missing:
+        - pages/sections
+        - pages/*/sections
