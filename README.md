@@ -3,7 +3,11 @@
 [![Test](https://github.com/seebaermichi/nera-theme-business/actions/workflows/test.yml/badge.svg)](https://github.com/seebaermichi/nera-theme-business/actions/workflows/test.yml)
 [![npm version](https://img.shields.io/npm/v/@nera-static/theme-business)](https://www.npmjs.com/package/@nera-static/theme-business)
 
+[![Live demo: Plain](https://img.shields.io/badge/%E2%96%B6%20Live%20demo-Plain-d97706?style=for-the-badge)](https://nera.js.org/themes/business/plain/)
+
 A theme for the [Nera](https://github.com/seebaermichi/nera) static site generator, made for small businesses, associations and portfolios: a front page with a hero, cards, opening hours, a contact page with the form, project lists and image galleries, legal pages. It is presentation only — Pug views, one stylesheet and a `config/theme.yaml` of design tokens — and carries the Nera business and portfolio starters.
+
+🔗 **Live demo:** [nera.js.org/themes/business/plain/](https://nera.js.org/themes/business/plain/)
 
 📖 **Documentation:** [nera.js.org](https://nera.js.org)
 

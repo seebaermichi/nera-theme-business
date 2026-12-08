@@ -2,6 +2,12 @@
 
 All notable changes to `@nera-static/theme-business` are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and the theme follows [semantic versioning](https://semver.org/) over its contract (see the README).
 
+## [3.0.1] - 2026-12-08
+
+### Changed
+
+-   README: a live-demo badge under the title and a "Live demo" line before the documentation link, both pointing to [nera.js.org/themes/business/plain/](https://nera.js.org/themes/business/plain/): the demo nera.js.org builds from `@nera-static/starter-business` with `--variant plain`. No change to views, styles or tokens.
+
 ## [3.0.0] - 2026-12-07
 
 The default look is "Plain" and replaces "Crust". Only the stylesheet and the token defaults change: views, seams, public classes, token names, `config/theme.yaml` keys and `t()` keys are the same as in 2.1.0, so nothing in the contract breaks. A changed token default alone is a minor release; this one changes the whole look a site gets without setting a token, so it is a major (see Migration).
