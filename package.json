@@ -55,7 +55,7 @@
         "@nera-static/plugin-one-page": "^3.1.0",
         "@nera-static/plugin-social-media-links": "^3.0.0",
         "@nera-static/plugin-stacks": "^2.5.0",
-        "@nera-static/stan": "^1.4.0",
+        "@nera-static/stan": "^1.5.0",
         "@nera-static/test-utils": "^1.4.0",
         "husky": "^9.1.7",
         "vitest": "^5.1.2"
@@ -77,6 +77,9 @@
     "nera-stan": {
         "ignores": [
             "test/site/theme/views/vendor/"
-        ]
+        ],
+        "variants": {
+            ".github/dependabot.yml": "plugin-floors"
+        }
     }
 }
