@@ -3,7 +3,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { listFiles, loadYaml, writeFiles } from '@nera-static/test-utils'
-import { appendYaml } from '@nera-static/test-utils/theme'
+import { appendYaml, withoutBusiness } from '@nera-static/test-utils/theme'
 
 export const ROOT = path.resolve(import.meta.dirname, '..')
 export const SITE = path.join(ROOT, 'test', 'site')
@@ -34,15 +34,6 @@ export const EXTRA_CSS = [
 
 // The address fields of `business` in config/app.yaml (§S3.1).
 const ADDRESS_FIELDS = ['street', 'postal_code', 'city', 'country', 'phone', 'email']
-
-// config/app.yaml without the `business` keys named, written back as JSON
-// (which is YAML).
-const withoutBusiness = (site, keys) => {
-    const file = path.join(site, 'config', 'app.yaml')
-    const app = loadYaml(file)
-    for (const key of keys) delete app.business[key]
-    fs.writeFileSync(file, `${JSON.stringify(app, null, 4)}\n`)
-}
 
 export const VARIANTS = {
     // The fixture as committed.
