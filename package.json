@@ -1,6 +1,6 @@
 {
     "name": "@nera-static/theme-business",
-    "version": "3.1.0",
+    "version": "3.2.0",
     "description": "Nera theme for small-business, organisation and portfolio sites — presentation only.",
     "type": "module",
     "exports": {
@@ -43,14 +43,14 @@
     },
     "peerDependencies": {
         "@nera-static/plugin-contact-form": "^2.1.0",
-        "@nera-static/plugin-images": "^1.0.2",
+        "@nera-static/plugin-images": "^1.1.1",
         "@nera-static/plugin-navigation": "^3.1.0",
         "@nera-static/plugin-social-media-links": "^3.0.0"
     },
     "devDependencies": {
         "@nera-static/nera": "^1.31.0",
         "@nera-static/plugin-contact-form": "^2.1.0",
-        "@nera-static/plugin-images": "^1.0.2",
+        "@nera-static/plugin-images": "^1.1.1",
         "@nera-static/plugin-navigation": "^3.1.0",
         "@nera-static/plugin-one-page": "^3.1.0",
         "@nera-static/plugin-social-media-links": "^3.0.0",
